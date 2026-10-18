@@ -25,12 +25,18 @@ Làm trên laptop. Thiếu một mục thì **dừng**.
 - [ ] Log nền không tự sinh cảnh báo giả: `python docker/agents/scripts/app-logger.py --audit 25` → dòng cuối `log nen khong kich hoat rule tan cong nao`.
 - [ ] Unit test engine: `(cd correlation && python -m pytest -q)` → toàn bộ pass.
 - [ ] Đã có VPS, đăng nhập SSH bằng key được.
+- [ ] Hệ điều hành VPS là Ubuntu 22.04 hoặc 24.04: `. /etc/os-release && echo $VERSION_CODENAME` ra `jammy` hoặc `noble`. Ra `focal` (20.04) hay cũ hơn thì **cài lại OS từ trang quản trị của nhà cung cấp** trước khi làm gì khác (sổ tay 8.5).
 - [ ] Firewall **của nhà cung cấp** (không phải UFW): chỉ mở `22/tcp` cho IP nhà/trường. Mở thêm `1514/tcp`, `1515/tcp` chỉ khi làm phương án B.
 - [ ] Bản local trên laptop vẫn chạy được: dự phòng ngày bảo vệ (sổ tay 9.11).
 
 ## 2. Giai đoạn A — Chuẩn bị VPS
 
 ```bash
+# A0. Chặn sớm: OS và ảo hoá
+. /etc/os-release && echo "$VERSION_CODENAME"   # jammy | noble, khác thì dừng (sổ tay 8.5)
+systemd-detect-virt                             # kvm
+uname -m                                        # x86_64
+
 # A1. Docker + Compose plugin
 curl -fsSL https://get.docker.com | sudo sh
 sudo usermod -aG docker "$USER"      # đăng xuất rồi SSH lại
@@ -163,7 +169,7 @@ docker exec fs01 bash -c '
 docker exec fs01 /var/ossec/bin/wazuh-control restart
 ```
 
-E4 *(tuỳ chọn, phương án B)*: agent thật trỏ về IP public của VPS, theo sổ tay 9.8. Nếu cài agent `vps-host` trên chính VPS, nhớ loại nó khỏi phép đo FP (`--exclude-entity vps-host`).
+E4 *(tuỳ chọn, phương án B)*: agent thật trỏ về IP public của VPS, theo sổ tay 9.8. **Không** cài agent `vps-host` (trên chính VPS) trong cửa sổ đo FP: alert của nó là tấn công SSH thật từ internet. `--exclude-entity vps-host` không loại hết được, vì `entity` là khoá ghép của rule — rule ghép theo `data.srcip`/`data.dstuser` (`brute_force_then_success`, `impossible_travel`…) có `entity` là IP/user của bot, vẫn bị tính là FP. Cần bằng chứng tấn công thật thì cài `vps-host` ở bước K, sau khi đã chốt mốc kết thúc cửa sổ FP.
 
 | Kiểm tra | Mong đợi | Nếu sai |
 |----------|----------|---------|
@@ -228,7 +234,7 @@ crontab -l
 | Giai đoạn | Việc | Không được làm |
 |-----------|------|----------------|
 | Ngày 0–1 | Bước A → H | — |
-| Ngày 1 (+2 giờ) → ngày 23 | **Chỉ log nền** + agent. Theo dõi hằng ngày | Chạy `simulate_attack.py`, `attacker`, `benign_traffic.py`, tập demo |
+| Ngày 1 (+2 giờ) → ngày 23 | **Chỉ log nền** + agent. Theo dõi hằng ngày | Chạy `simulate_attack.py`, `attacker`, `benign_traffic.py`, tập demo; cài agent `vps-host` (bước E4) |
 | Ngày 23–25 | Bước K (đo lần 2, xuất số liệu) | — |
 
 Lỡ chạy tấn công giữa chừng: ghi giờ bắt đầu/kết thúc vào `data/results/attack-log.txt`, chia cửa sổ FP thành nhiều đoạn (mỗi đoạn kết thúc trước giờ tấn công, đoạn sau bắt đầu 2 giờ sau khi tấn công xong), đo từng đoạn rồi cộng.
@@ -258,7 +264,7 @@ scp -r user@<IP-VPS>:SIEM-raw/data/results ./data/results-vps-$(date +%F)
 Đồng thời đo FP tạm tính cho tuần vừa qua (trên VPS):
 
 ```bash
-python3 scripts/eval_detection.py --fp-window '<bat dau tuan>' '<ket thuc tuan>' --exclude-entity vps-host
+python3 scripts/eval_detection.py --fp-window '<bat dau tuan>' '<ket thuc tuan>'
 ```
 
 FP tuần khác 0 thì đọc cột "Doi tuong bi bao nham", tìm nguyên nhân **trước khi** đợt chạy kết thúc. Không sửa rule giữa chừng; nếu buộc phải sửa thì ghi giờ sửa, số liệu trước/sau là hai đợt đo khác nhau.
@@ -267,7 +273,7 @@ FP tuần khác 0 thì đọc cột "Doi tuong bi bao nham", tìm nguyên nhân 
 
 ```bash
 # K1. Đo FP toàn bộ cửa sổ (mốc lấy từ nhật ký)
-python3 scripts/eval_detection.py --fp-window '<bat dau FP>' '<ket thuc FP>' --exclude-entity vps-host | tee data/results/fp-window.txt
+python3 scripts/eval_detection.py --fp-window '<bat dau FP>' '<ket thuc FP>' | tee data/results/fp-window.txt
 
 # K2. Năng lực lần 2: so với day0 để thấy dung lượng tăng sau 3 tuần
 bash scripts/measure_capacity.sh --endpoints 50 --retention 90 | tee data/results/capacity-day25.txt

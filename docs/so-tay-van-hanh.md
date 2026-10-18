@@ -102,7 +102,7 @@ Khôi phục: dựng lại stack rồi giải nén ngược vào volume tương 
 | Đĩa đầy | Index cũ chưa xoá | Xoá index cũ hoặc cấu hình ISM policy để tự xoá sau N ngày |
 | `docker ps` treo, exec vào container báo `Input/output error` | Docker Desktop / WSL2 lỗi, không phải lỗi cấu hình SIEM | Khởi động lại Docker Desktop, hoặc `wsl --shutdown` rồi mở lại |
 
-## 8. Bốn lỗi đã gặp khi triển khai lần đầu
+## 8. Lỗi đã gặp khi triển khai
 
 Ghi lại để khỏi mất thời gian lặp lại — đều đã vá sẵn trong repo.
 
@@ -160,6 +160,27 @@ Wazuh chia trường thành hai loại:
 
 Vì vậy các trường nghiệp vụ riêng của ứng dụng trong `local_decoder.xml` đều đặt tiền tố `erp.` để thành trường động: `erp.module`, `erp.rows`, `erp.role`, `erp.action`, `erp.order`, `erp.old_price`, `erp.new_price`, `erp.reason`, `erp.file`. Trên Indexer chúng nằm ở `data.erp.*`.
 
+### 8.5 `E: Unable to locate package docker-model-plugin` — cài Docker trên VPS Ubuntu 20.04
+
+Gặp khi chạy `curl -fsSL https://get.docker.com | sudo sh` trên VPS dùng Ubuntu 20.04 (`focal`). Ngay trước dòng lỗi, script đã cảnh báo:
+
+```
+DEPRECATION WARNING
+    This Linux distribution (ubuntu focal) reached end-of-life and is no longer supported by this script.
+```
+
+**Nguyên nhân:** Ubuntu 20.04 đã hết hạn hỗ trợ. Script cài Docker luôn cài kèm gói `docker-model-plugin`, nhưng kho Docker cho `focal` không có gói này nên `apt-get` dừng, không cài gói nào.
+
+**Cách sai:** bỏ `docker-model-plugin` rồi cài tay các gói còn lại để chạy tiếp trên 20.04. Docker có thể lên, nhưng:
+
+- hệ điều hành không còn bản vá bảo mật trong khi VPS mở `1514`, `1515` ra internet — hội đồng hỏi "SIEM chạy trên OS hết hạn hỗ trợ?" thì không có câu trả lời tốt;
+- Python mặc định của 20.04 là 3.8; các script trong `scripts/` chưa từng được chạy thử trên bản này;
+- runbook chỉ được kiểm trên 22.04/24.04.
+
+**Cách đúng:** cài lại VPS bằng Ubuntu 22.04 hoặc 24.04 từ trang quản trị của nhà cung cấp (thường là mục *Reinstall / Rebuild OS*), rồi làm lại từ bước A0 của `docs/runbook-deploy.md`. Bước A0 kiểm tra `VERSION_CODENAME` để chặn lỗi này từ đầu.
+
+**Nếu đã lỡ chạy script:** không cần dọn. Cài lại OS xoá sạch ổ đĩa, kể cả file `/etc/apt/sources.list.d/docker.list` script vừa thêm.
+
 ## 9. Triển khai lên VPS (phương án A + B)
 
 > Trạng thái: **chưa chạy thử trên VPS thật**. Các bước dưới đây được soạn dựa trên cấu hình trong repo. Đã kiểm chứng trên Windows bằng `docker compose config` rằng lớp ghi đè `docker-compose.vps.yml` bind port đúng như mô tả. Những chỗ ghi *(chưa kiểm chứng)* phải xác nhận lại khi chạy thật; lỗi mới gặp thì ghi vào mục 8.
@@ -195,7 +216,7 @@ Nhóm "Demo phát hiện" (1–3) là phần trình diễn trực tiếp: `simul
 
 Nhóm "Tính thực tế" (4–6) làm trước và lưu bằng chứng (ảnh chụp, timestamp), không phụ thuộc vào chúng trong ngày bảo vệ.
 
-Loại `vps-host` khỏi phép đo FP ở 9.9: alert của nó là tấn công thật từ internet, không phải cảnh báo giả.
+**Không** cài `vps-host` trong cửa sổ đo FP ở 9.9: alert của nó là tấn công thật từ internet, không phải cảnh báo giả. Lọc sau bằng `--exclude-entity vps-host` không đủ: `entity` của alert tương quan là khoá ghép của rule, nên rule ghép theo `data.srcip`/`data.dstuser` mang IP/user của bot chứ không mang tên máy, vẫn bị đếm là FP. Cài `vps-host` sau khi đóng cửa sổ FP.
 
 **Giới hạn:** 6 agent không phải quy mô SMB thật (20–50 máy). Con số cho 50 endpoint lấy từ `measure_capacity.sh --endpoints 50` là **ngoại suy** từ EPS đo được, phải ghi đúng như vậy trong báo cáo.
 
@@ -382,7 +403,7 @@ Không gửi syslog của router nhà qua internet: UDP không mã hoá, IP ngu�
 |----------|----------|---------|
 | Enroll không mật khẩu bị từ chối | Cài agent trên một máy **không** truyền `-P` / `-RegistrationPassword` | Dòng lỗi trong `ossec.log` của agent và trong log `wazuh.manager` |
 | Mất kết nối rồi kết nối lại | Tắt mạng laptop 5 phút, tạo vài sự kiện (đăng nhập sai Windows), bật mạng lại | Thời điểm `agent_control -l` chuyển `Disconnected` → `Active`; sự kiện lúc mất mạng có về Indexer không *(agent có bộ đệm `<client_buffer>`, dung lượng mặc định cần tra tài liệu)* |
-| FP theo ngày | Nền lành tính là `app-logger` chạy sẵn trong `erp01` (có nhịp ngày/đêm, đã qua `--audit 25`). Sau đó `python3 scripts/eval_detection.py --fp-window '<bat dau>' '<ket thuc>' --exclude-entity vps-host` | FP đo thật theo ngày, không ngoại suy từ 1 giờ. **Không** chạy kịch bản tấn công trong khoảng này. Không dùng `benign_traffic.py` cho phép đo dài: nó đổi IP ngẫu nhiên mỗi lần đăng nhập, 15 user đăng nhập vài chục giây một lần suốt 24/7 nên `impossible_travel` nổ liên tục — công cụ để tái hiện câu 14, không phải nền thực tế |
+| FP theo ngày | Nền lành tính là `app-logger` chạy sẵn trong `erp01` (có nhịp ngày/đêm, đã qua `--audit 25`). Sau đó `python3 scripts/eval_detection.py --fp-window '<bat dau>' '<ket thuc>'` | FP đo thật theo ngày, không ngoại suy từ 1 giờ. **Không** chạy kịch bản tấn công và **không** cài `vps-host` trong khoảng này. Không dùng `benign_traffic.py` cho phép đo dài: nó đổi IP ngẫu nhiên mỗi lần đăng nhập, 15 user đăng nhập vài chục giây một lần suốt 24/7 nên `impossible_travel` nổ liên tục — công cụ để tái hiện câu 14, không phải nền thực tế |
 
 Đo năng lực trên cấu hình cố định của VPS:
 
