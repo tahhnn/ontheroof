@@ -34,7 +34,7 @@ Làm trên laptop. Thiếu một mục thì **dừng**.
 ```bash
 # A0. Chặn sớm: OS và ảo hoá
 . /etc/os-release && echo "$VERSION_CODENAME"   # jammy | noble, khác thì dừng (sổ tay 8.5)
-systemd-detect-virt                             # kvm
+systemd-detect-virt --container                 # none (VM kvm/vmware deu duoc; openvz/lxc thi dung)
 uname -m                                        # x86_64
 
 # A1. Docker + Compose plugin
