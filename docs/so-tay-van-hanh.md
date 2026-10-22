@@ -413,15 +413,15 @@ bash scripts/measure_capacity.sh --endpoints 50 --retention 90
 
 Ghi kèm cấu hình và giá thuê VPS vào báo cáo để có con số "N endpoint tốn X đồng/tháng".
 
-### 9.10 Chạy liên tục 17 ngày
+### 9.10 Chạy liên tục 20 ngày
 
 Chia thời gian để số FP không bị lẫn alert của kịch bản tấn công:
 
 | Giai đoạn | Việc | Ghi lại |
 |-----------|------|---------|
 | Ngày 0–1 | Deploy, cài agent, `eval_detection.py --recall`, chụp ảnh dashboard, `measure_capacity.sh` lần 1 | Recall + độ trễ, ảnh, giờ kết thúc kịch bản cuối |
-| Ngày 1 + 2 giờ → ngày 15 | **Chỉ nền** (`app-logger`, agent thật). Không tấn công, không tập demo | Đây là cửa sổ FP |
-| Ngày 15–17 | `--recall` lần 2 (hệ thống còn bắt được sau ~2 tuần?), `measure_capacity.sh` lần 2, ảnh | So sánh với ngày 0–1 |
+| Ngày 1 + 2 giờ → ngày 18 | **Chỉ nền** (`app-logger`, agent thật). Không tấn công, không tập demo | Đây là cửa sổ FP |
+| Ngày 18–20 | `--recall` lần 2 (hệ thống còn bắt được sau ~3 tuần?), `measure_capacity.sh` lần 2, ảnh | So sánh với ngày 0–1 |
 
 Vì sao chờ 2 giờ: alert tương quan lấy `@timestamp` theo lần quét, rule có cửa sổ dài nhất (`privilege_then_config_change`) còn thấy sự kiện tấn công tới 7200 giây sau. Lỡ tấn công giữa chừng thì ghi giờ bắt đầu/kết thúc vào `data/results/attack-log.txt` và chia cửa sổ FP thành nhiều đoạn, cộng lại.
 

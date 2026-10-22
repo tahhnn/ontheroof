@@ -1,4 +1,4 @@
-# Runbook triển khai SIEM-raw lên VPS (đợt chạy liên tục 17 ngày)
+# Runbook triển khai SIEM-raw lên VPS (đợt chạy liên tục 20 ngày)
 
 > Runbook là danh sách thao tác **theo thứ tự**, mỗi bước có lệnh, kết quả mong đợi và cách xử lý khi sai. Giải thích "vì sao" nằm ở `docs/so-tay-van-hanh.md` mục 9; runbook chỉ dẫn chiếu sang đó.
 >
@@ -8,7 +8,7 @@
 
 | Mục | Giá trị |
 |-----|---------|
-| Mục tiêu | Chạy stack liên tục 17 ngày, thu số liệu cho chương 5: Recall + độ trễ, FP theo ngày, RAM/CPU/đĩa, độ ổn định |
+| Mục tiêu | Chạy stack liên tục 20 ngày, thu số liệu cho chương 5: Recall + độ trễ, FP theo ngày, RAM/CPU/đĩa, độ ổn định |
 | Phạm vi | Phương án A (stack + 3 endpoint container + attacker trên VPS). Phương án B (agent thật ở xa) tuỳ chọn, bước E4 |
 | Cấu hình VPS | 4 vCPU, 8 GB RAM, 80 GB SSD, Ubuntu 22.04/24.04, loại KVM (sổ tay 9.1) |
 | Phiên bản | Wazuh 4.9.2 (`WAZUH_VERSION` trong `docker/single-node/.env`) |
@@ -219,7 +219,7 @@ bash scripts/health_snapshot.sh            # chạy tay trước: phải ra mộ
 crontab -l
 ```
 
-**Tiêu chí chấp nhận — đạt hết mới bắt đầu tính 17 ngày:**
+**Tiêu chí chấp nhận — đạt hết mới bắt đầu tính 20 ngày:**
 
 - [ ] 4 container stack + 3 endpoint `running`; 3 agent `Active`.
 - [ ] Port quản trị chỉ ở `127.0.0.1` (bước C).
@@ -227,15 +227,15 @@ crontab -l
 - [ ] `health_snapshot.sh` chạy tay ra đủ trường; `crontab -l` có dòng mới.
 - [ ] Nhật ký đã ghi: commit, giờ kết thúc tấn công, giờ bắt đầu cửa sổ FP.
 
-## 9. Vận hành 17 ngày
+## 9. Vận hành 20 ngày
 
 ### Lịch
 
 | Giai đoạn | Việc | Không được làm |
 |-----------|------|----------------|
 | Ngày 0–1 | Bước A → H | — |
-| Ngày 1 (+2 giờ) → ngày 15 | **Chỉ log nền** + agent. Theo dõi hằng ngày | Chạy `simulate_attack.py`, `attacker`, `benign_traffic.py`, tập demo; cài agent `vps-host` (bước E4) |
-| Ngày 15–17 | Bước K (đo lần 2, xuất số liệu) | — |
+| Ngày 1 (+2 giờ) → ngày 18 | **Chỉ log nền** + agent. Theo dõi hằng ngày | Chạy `simulate_attack.py`, `attacker`, `benign_traffic.py`, tập demo; cài agent `vps-host` (bước E4) |
+| Ngày 18–20 | Bước K (đo lần 2, xuất số liệu) | — |
 
 Lỡ chạy tấn công giữa chừng: ghi giờ bắt đầu/kết thúc vào `data/results/attack-log.txt`, chia cửa sổ FP thành nhiều đoạn (mỗi đoạn kết thúc trước giờ tấn công, đoạn sau bắt đầu 2 giờ sau khi tấn công xong), đo từng đoạn rồi cộng.
 
@@ -275,11 +275,11 @@ FP tuần khác 0 thì đọc cột "Doi tuong bi bao nham", tìm nguyên nhân 
 # K1. Đo FP toàn bộ cửa sổ (mốc lấy từ nhật ký)
 python3 scripts/eval_detection.py --fp-window '<bat dau FP>' '<ket thuc FP>' | tee data/results/fp-window.txt
 
-# K2. Năng lực lần 2: so với day0 để thấy dung lượng tăng sau ~2 tuần
-bash scripts/measure_capacity.sh --endpoints 50 --retention 90 | tee data/results/capacity-day17.txt
+# K2. Năng lực lần 2: so với day0 để thấy dung lượng tăng sau ~3 tuần
+bash scripts/measure_capacity.sh --endpoints 50 --retention 90 | tee data/results/capacity-day20.txt
 
-# K3. Recall lần 2: hệ thống còn bắt được sau ~2 tuần chạy liên tục?
-python3 scripts/eval_detection.py --recall | tee data/results/recall-day17.txt
+# K3. Recall lần 2: hệ thống còn bắt được sau ~3 tuần chạy liên tục?
+python3 scripts/eval_detection.py --recall | tee data/results/recall-day20.txt
 
 # K4. Tổng hợp chỉ số (TP/FN lấy từ K3, FP từ K1, số giờ = độ dài cửa sổ FP)
 python3 scripts/eval_detection.py --report --tp <TP> --fn <FN> --fp <FP> --hours <GIO> --endpoints 3
