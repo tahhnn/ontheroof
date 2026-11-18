@@ -1,0 +1,12 @@
+| Thoi diem (gio VN) | Buoc | Ket qua / ghi chu |
+|---|---|---|
+| 2026-10-18T16:06:05+07:00 | B1 - commit trien khai | 5bd79f1 feat(deploy): add vps-deploy.sh staged deploy script |
+| 2026-10-18T16:20:35+07:00 | D - doi mat khau admin | OK |
+| 2026-10-18T16:40:54+07:00 | G5 - ket thuc kich ban tan cong cuoi | 2026-10-18T16:40:54+07:00 |
+| 2026-10-18T16:40:54+07:00 | Bat dau cua so FP (G5 + 2 gio) | 2026-10-18T18:40:54+07:00 |
+| 2026-10-18T17:14:40+07:00 | H1 - cron health_snapshot bat | */30 |
+| 2026-10-18T20:19:30+07:00 | Tat Vulnerability Detector | Dia day 100% do vd_updater 19GB; tat de giai phong ~25GB (ngoai pham vi do rule tuong quan) |
+| 2026-10-18T20:40:10+07:00 | Dat lai moc bat dau cua so FP | Moc cu 18:40 bi nhiem do dia day 100% (feed CVE); da tat VD, don dia ve 44%, he sach. Cua so FP tinh tu moc nay |
+| 2026-11-18T11:01:59+07:00 | Ket thuc cua so FP | Chot truoc K3 (recall bom tan cong). Cua so 2026-10-18T20:40:10+07:00 -> 2026-11-18T11:01:59+07:00; tre so voi ke hoach 05-07/11 |
+| 2026-11-18T11:09:58+07:00 | K3 - recall lan 2 | simulate_attack 2026-11-18T11:03:22+07:00 -> 2026-11-18T11:09:58+07:00 |
+| 2026-11-18T11:10:04+07:00 | K - do lan 2 xong (K1-K4) | FP=0 / 734.36h; recall 6/6; file: fp-window.txt capacity-day20.txt recall-day20.txt report-day20.txt; chua keo ve laptop (K5) |

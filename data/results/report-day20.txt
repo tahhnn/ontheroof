@@ -1,0 +1,28 @@
+
+==============================================================
+BO CHI SO DANH GIA PHAT HIEN
+==============================================================
+
+  True positive  (TP): 6
+  False negative (FN): 0
+  False positive (FP): 0
+
+  Recall    = TP/(TP+FN) = 100.0%
+  Precision = TP/(TP+FP) = 100.0%
+  F1                     = 100.0%
+
+  FP/ngay              = 0.0
+  FP/ngay/endpoint     = 0.00
+
+  ----------------------------------------------------------
+  FP/ngay la chi so QUAN TRONG NHAT voi de tai nay.
+  Mot SME 50 may chiu duoc chung vai alert moi ngay.
+
+  -> 0.0 alert/ngay - muc nay mot nguoi kiem nhiem xu ly duoc.
+
+  ----------------------------------------------------------
+  Khi dua vao bao cao, phai ghi kem dieu kien do:
+    - FP do tren luu luong lanh tinh do chinh minh sinh ra,
+      chua phai luu luong that cua doanh nghiep.
+    - TP do tren bo kich ban do chinh minh viet (kiem chung vong tron).
+  Khong ghi dieu kien do thi con so mat y nghia khoa hoc.

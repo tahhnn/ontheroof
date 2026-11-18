@@ -1,0 +1,68 @@
+
+==========================================================================
+KICH BAN: exfil   ky vong: mass_data_export_by_user [nvhung]
+==========================================================================
+  Da gui su kien. Doi correlator quet (75s)...
+  [TP]  mass_data_export_by_user [nvhung]
+
+==========================================================================
+KICH BAN: full   ky vong: brute_force_then_success [203.0.113.77], account_takeover_to_exfil [nvhung]
+==========================================================================
+  Da gui su kien. Doi correlator quet (75s)...
+  [TP]  brute_force_then_success [203.0.113.77]
+  [TP]  account_takeover_to_exfil [nvhung]
+  [?]   mass_data_export_by_user [nvhung]  - no ngoai ky vong (co the do du lieu con lai tu lan truoc)
+
+==========================================================================
+KICH BAN: impossible-travel   ky vong: impossible_travel [nvhung]
+==========================================================================
+  Da gui su kien. Doi correlator quet (75s)...
+  [TP]  impossible_travel [nvhung]
+  [?]   account_takeover_to_exfil [nvhung]  - no ngoai ky vong (co the do du lieu con lai tu lan truoc)
+  [?]   brute_force_then_success [203.0.113.77]  - no ngoai ky vong (co the do du lieu con lai tu lan truoc)
+  [?]   mass_data_export_by_user [nvhung]  - no ngoai ky vong (co the do du lieu con lai tu lan truoc)
+
+==========================================================================
+KICH BAN: insider   ky vong: mass_data_export_by_user [ketoan1]
+==========================================================================
+  Da gui su kien. Doi correlator quet (75s)...
+  [TP]  mass_data_export_by_user [ketoan1]
+  [?]   account_takeover_to_exfil [nvhung]  - no ngoai ky vong (co the do du lieu con lai tu lan truoc)
+  [?]   brute_force_then_success [203.0.113.77]  - no ngoai ky vong (co the do du lieu con lai tu lan truoc)
+  [?]   impossible_travel [nvhung]  - no ngoai ky vong (co the do du lieu con lai tu lan truoc)
+  [?]   mass_data_export_by_user [nvhung]  - no ngoai ky vong (co the do du lieu con lai tu lan truoc)
+  [?]   noisy_agent_high_severity [wazuh.manager]  - no ngoai ky vong (co the do du lieu con lai tu lan truoc)
+
+==========================================================================
+KICH BAN: scan-then-login   ky vong: scan_then_login_attempt [203.0.113.77]
+==========================================================================
+  Da gui su kien. Doi correlator quet (75s)...
+  [TP]  scan_then_login_attempt [203.0.113.77]
+  [?]   account_takeover_to_exfil [nvhung]  - no ngoai ky vong (co the do du lieu con lai tu lan truoc)
+  [?]   brute_force_then_success [203.0.113.77]  - no ngoai ky vong (co the do du lieu con lai tu lan truoc)
+  [?]   impossible_travel [nvhung]  - no ngoai ky vong (co the do du lieu con lai tu lan truoc)
+  [?]   mass_data_export_by_user [ketoan1]  - no ngoai ky vong (co the do du lieu con lai tu lan truoc)
+  [?]   mass_data_export_by_user [nvhung]  - no ngoai ky vong (co the do du lieu con lai tu lan truoc)
+  [?]   noisy_agent_high_severity [wazuh.manager]  - no ngoai ky vong (co the do du lieu con lai tu lan truoc)
+
+==========================================================================
+TONG HOP RECALL
+==========================================================================
+
+  Kich ban              Ky vong   Bat duoc   Ket qua
+  ------------------------------------------------------------
+  exfil                       1          1   dat
+  full                        2          2   dat
+  impossible-travel           1          1   dat
+  insider                     1          1   dat
+  scan-then-login             1          1   dat
+  ------------------------------------------------------------
+  TONG                        6          6
+
+  Recall = TP/(TP+FN) = 6/6 = 100.0%
+
+  Dung cho buoc 3:  --tp 6 --fn 0
+
+  LUU Y trung thuc: day la Recall tren chinh bo kich ban do minh viet
+  (kiem chung vong tron - xem cau 12). No do do THONG SUOT cua chuoi xu ly,
+  khong do duoc kha nang phat hien tan cong that.

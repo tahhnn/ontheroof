@@ -1,0 +1,69 @@
+
+[1m===== 1. Do EPS thuc (dem alert moi trong 60s) =====[0m
+  Alert hien tai: 756
+  Dang do trong 60 giay...
+  Alert moi: 0
+  [1mAlert/giay (APS) do duoc: 0.00[0m
+
+  LUU Y: day la ALERT/giay, khong phai EVENT/giay.
+  Wazuh chi ghi su kien dat log_alert_level (dang la 3) thanh alert.
+  EPS tho o dau vao cao hon nhieu; con so nay moi la con so quyet dinh dung luong.
+
+[1m===== 2. Dung luong dang chiem, theo index =====[0m
+  index                       docs.count store.size
+  wazuh-alerts-4.x-2026.10.18        756      2.2mb
+
+  [1mTrung binh 3162 byte/alert (do duoc, da nen)[0m
+
+[1m===== 3. So agent dang ket noi =====[0m
+  Nguon log co gui alert trong 24h qua: 4
+
+[1m===== 4. Suc khoe JVM cua Indexer (nut that so 1 khi mo rong) =====[0m
+  Heap toi da: 1.0 GB   Dang dung: 39%
+
+  docker-compose.yml dang dat: OPENSEARCH_JAVA_OPTS: "-Xms1g -Xmx1g"
+  Day la cau hinh LAB. Khi mo rong, day la thu vo dau tien (tinh huong G, nut 1).
+
+[1m===== 5. Thoi gian mot vong quet cua correlator (nut that so 2) =====[0m
+  correlator-1  | 2026-10-18 09:27:53,417 INFO    siem_correlator: Vong quet xong: 0 alert tuong quan, 0.1s
+  correlator-1  | 2026-10-18 09:28:53,513 INFO    siem_correlator: Vong quet xong: 0 alert tuong quan, 0.1s
+  correlator-1  | 2026-10-18 09:29:53,622 INFO    siem_correlator: Vong quet xong: 0 alert tuong quan, 0.1s
+  correlator-1  | 2026-10-18 09:30:53,733 INFO    siem_correlator: Vong quet xong: 0 alert tuong quan, 0.1s
+  correlator-1  | 2026-10-18 09:31:53,825 INFO    siem_correlator: Vong quet xong: 0 alert tuong quan, 0.1s
+
+  Doc con so giay o cuoi moi dong. Neu tien gan POLL_INTERVAL (60s) thi
+  correlator chay noi duoi lien tuc va bat dau canh tranh CPU voi Indexer.
+
+[1m===== 6. Ngoai suy =====[0m
+  DO DUOC tren he thong hien tai (4 nguon log):
+    0.00 alert/giay   |   0.000 GB/ngay
+
+  NGOAI SUY TUYEN TINH cho 50 endpoint:
+    0.00 alert/giay
+    0.00 GB/ngay
+    0.0 GB cho 90 ngay luu tru
+    Nen chuan bi 0 GB o dia (du 40% cho merge va du phong)
+
+  !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+  DAY LA NGOAI SUY TUYEN TINH, KHONG PHAI SO DO.
+  Ba ly do khien no co the sai dang ke:
+    1. Moi truong lab khong co FIM realtime tren endpoint that.
+       ossec.conf bat FIM realtime tren /etc, /usr/bin, /usr/sbin, /bin,
+       /sbin, /boot - tren may that se sinh nhieu log hon han.
+    2. SCA (12h/lan), syscollector (1h/lan), vulnerability-detection deu
+       sinh log theo dot, khong deu - do trong 60 giay khong bat duoc.
+    3. Luu luong tan cong that co dot bien, khong tuyen tinh.
+
+  Cach do dung: chay 7 ngay tren moi truong that voi so endpoint that,
+  roi lay so do. Truoc hoi dong nen trinh bay PHUONG PHAP nay,
+  khong nen trinh bay con so ngoai suy nhu la ket qua.
+  !!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
+
+[1m===== TRA LOI GIAM DOC (tinh huong E) =====[0m
+  Ba con so nen dua ra, va chi ba con so nay:
+    1. GB/ngay do duoc  -> quy ra o dia can mua
+    2. Alert/ngay do duoc -> quy ra thoi gian nguoi phai bo ra moi tuan
+    3. RAM toi thieu 6 GB (da kiem chung) -> quy ra may chu hoac VPS
+
+  Dieu KHONG nen giau: chi phi con nguoi. SIEM khong phai san pham cam-la-chay.
+  Neu khong co ai xem canh bao thi he thong chi ghi log, khong bao ve duoc ai.

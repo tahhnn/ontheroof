@@ -1,0 +1,13 @@
+
+Khoang do: 2026-10-18T13:40:10+00:00  ->  2026-11-18T04:01:59+00:00
+Tong alert tuong quan: 0
+Moi alert trong khoang nay deu la DUONG TINH GIA (khong co tan cong).
+
+  Khong co alert tuong quan nao.
+  -> Precision cua lop tuong quan tren luu luong nay la 100%.
+
+  (Doi chieu: 0 alert Wazuh muc >= 10 cung khoang.
+   Con so nay KHONG tinh vao Precision cua engine tuong quan,
+   nhung no la nhieu nen ma nguoi truc phai doc moi ngay.)
+
+Dung cho buoc 3:  --fp 0 --hours 734.36
