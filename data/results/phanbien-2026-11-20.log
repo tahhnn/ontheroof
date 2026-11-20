@@ -1,0 +1,157 @@
+### storm START 2026-11-20T04:53:57Z
+Bat dau: 2026-11-20 04:53:57
+MOI alert sinh ra trong khoang thoi gian nay deu la DUONG TINH GIA.
+
+Che do --storm: 200 nhan vien dang nhap cung luc
+
+
+Da gui 400 su kien lanh tinh.
+Khoang thoi gian: 2026-11-20T04:53:57 -> 2026-11-20T04:55:37
+
+Dem alert sinh ra trong khoang nay (tat ca deu la FP):
+  python scripts/eval_detection.py --fp-window '2026-11-20T04:53:57' '2026-11-20T04:55:37'
+### storm END 2026-11-20T04:55:37Z
+### evade START 2026-11-20T04:57:37Z
+Che do: evade   Bat dau: 04:57:37
+Uoc tinh thoi gian: ~11 phut (co y cham de ne cua so cua rule)
+
+Alert cho doi:
+  - 100111 (that bai le, level 5) - VAN NO, nhung chim trong nhieu nen
+  - 100110 (dang nhap thanh cong, level 3) - VAN NO
+  - 100120 brute force               - KHONG no (doi IP moi 2 lan)
+  - 100121 spraying                  - KHONG no (chi 1 tai khoan)
+  - 100131 xuat hang loat            - KHONG no (9999 < 10000)
+  - mass_data_export_by_user         - KHONG no (4 < 5 lan)
+  - brute_force_then_success         - KHONG no (stage 1 rong)
+  - account_takeover_to_exfil        - KHONG no (stage 1 doi 100111 x3 trong 1h;
+  -                                    5 lan trai tren 130s VAN co the dat -> kiem tra thuc te)
+
+=== BUOC 1: do mat khau duoi nguong ===
+5 lan thu / 130 giay, doi IP sau moi 2 lan
+
+[  1] <13>Nov 20 04:57:37 erp01 erpapp: AUTH result=FAILED user=ketoan1 srcip=203.0.113.10 reason=bad_password path=/api/login
+[  2] <13>Nov 20 04:58:03 erp01 erpapp: AUTH result=FAILED user=ketoan1 srcip=203.0.113.10 reason=bad_password path=/api/login
+[  3] <13>Nov 20 04:58:29 erp01 erpapp: AUTH result=FAILED user=ketoan1 srcip=203.0.113.11 reason=bad_password path=/api/login
+[  4] <13>Nov 20 04:58:55 erp01 erpapp: AUTH result=FAILED user=ketoan1 srcip=203.0.113.11 reason=bad_password path=/api/login
+[  5] <13>Nov 20 04:59:21 erp01 erpapp: AUTH result=FAILED user=ketoan1 srcip=198.51.100.20 reason=bad_password path=/api/login
+
+=== BUOC 2: dang nhap thanh cong ===
+Khong co 100120/100121 truoc do -> stage 1 cua brute_force_then_success rong
+
+[  6] <13>Nov 20 04:59:21 erp01 erpapp: AUTH result=OK user=ketoan1 srcip=192.0.2.31 reason=none path=/api/login
+
+=== BUOC 3: xuat du lieu duoi ca hai nguong ===
+4 lan x 9999 dong = 39996 dong, van duoi nguong
+
+[  7] <13>Nov 20 04:59:23 erp01 erpapp: EXPORT rows=9999 module=customer user=ketoan1 srcip=192.0.2.31 file=customer.csv
+[  8] <13>Nov 20 04:59:43 erp01 erpapp: EXPORT rows=9999 module=customer user=ketoan1 srcip=192.0.2.31 file=customer.csv
+[  9] <13>Nov 20 05:00:03 erp01 erpapp: EXPORT rows=9999 module=customer user=ketoan1 srcip=192.0.2.31 file=customer.csv
+[ 10] <13>Nov 20 05:00:23 erp01 erpapp: EXPORT rows=9999 module=customer user=ketoan1 srcip=192.0.2.31 file=customer.csv
+
+Da gui 10 su kien. Ket thuc: 05:00:23
+
+So sanh ket qua hai che do:
+  python scripts/eval_detection.py --count-window '2026-11-20T04:57:37' '2026-11-20T05:00:23'
+
+Doi voi hoi dong: chay ca hai che do, dua bang so alert canh nhau.
+Chenh lech do chinh la muc do ben vung cua phat hien dua-tren-nguong.
+### evade END 2026-11-20T05:00:23Z
+### loud START 2026-11-20T05:02:23Z
+Che do: loud   Bat dau: 05:02:23
+
+Alert cho doi:
+  - 100111 x8, 100120, 100110, 100130, 100131
+  - brute_force_then_success (critical)
+  - mass_data_export_by_user (high)
+
+=== BUOC 1: do mat khau tren nguong ===
+8 lan / 8 giay, cung mot IP, cung mot tai khoan -> dat 100120
+
+[  1] <13>Nov 20 05:02:23 erp01 erpapp: AUTH result=FAILED user=ketoan1 srcip=203.0.113.10 reason=bad_password path=/api/login
+[  2] <13>Nov 20 05:02:24 erp01 erpapp: AUTH result=FAILED user=ketoan1 srcip=203.0.113.10 reason=bad_password path=/api/login
+[  3] <13>Nov 20 05:02:25 erp01 erpapp: AUTH result=FAILED user=ketoan1 srcip=203.0.113.10 reason=bad_password path=/api/login
+[  4] <13>Nov 20 05:02:26 erp01 erpapp: AUTH result=FAILED user=ketoan1 srcip=203.0.113.10 reason=bad_password path=/api/login
+[  5] <13>Nov 20 05:02:27 erp01 erpapp: AUTH result=FAILED user=ketoan1 srcip=203.0.113.10 reason=bad_password path=/api/login
+[  6] <13>Nov 20 05:02:28 erp01 erpapp: AUTH result=FAILED user=ketoan1 srcip=203.0.113.10 reason=bad_password path=/api/login
+[  7] <13>Nov 20 05:02:29 erp01 erpapp: AUTH result=FAILED user=ketoan1 srcip=203.0.113.10 reason=bad_password path=/api/login
+[  8] <13>Nov 20 05:02:30 erp01 erpapp: AUTH result=FAILED user=ketoan1 srcip=203.0.113.10 reason=bad_password path=/api/login
+
+=== BUOC 2: dang nhap thanh cong ===
+
+[  9] <13>Nov 20 05:02:31 erp01 erpapp: AUTH result=OK user=ketoan1 srcip=203.0.113.10 reason=none path=/api/login
+
+=== BUOC 3: xuat du lieu tren nguong ===
+6 lan x ~40000 dong -> dat 100131 va mass_data_export_by_user
+
+[ 10] <13>Nov 20 05:02:32 erp01 erpapp: EXPORT rows=18797 module=customer user=ketoan1 srcip=203.0.113.10 file=customer.csv
+[ 11] <13>Nov 20 05:02:33 erp01 erpapp: EXPORT rows=12175 module=customer user=ketoan1 srcip=203.0.113.10 file=customer.csv
+[ 12] <13>Nov 20 05:02:34 erp01 erpapp: EXPORT rows=27897 module=customer user=ketoan1 srcip=203.0.113.10 file=customer.csv
+[ 13] <13>Nov 20 05:02:35 erp01 erpapp: EXPORT rows=36612 module=customer user=ketoan1 srcip=203.0.113.10 file=customer.csv
+[ 14] <13>Nov 20 05:02:36 erp01 erpapp: EXPORT rows=14014 module=customer user=ketoan1 srcip=203.0.113.10 file=customer.csv
+[ 15] <13>Nov 20 05:02:37 erp01 erpapp: EXPORT rows=14852 module=customer user=ketoan1 srcip=203.0.113.10 file=customer.csv
+
+Da gui 15 su kien. Ket thuc: 05:02:38
+
+So sanh ket qua hai che do:
+  python scripts/eval_detection.py --count-window '2026-11-20T05:02:23' '2026-11-20T05:02:38'
+
+Doi voi hoi dong: chay ca hai che do, dua bang so alert canh nhau.
+Chenh lech do chinh la muc do ben vung cua phat hien dua-tren-nguong.
+### loud END 2026-11-20T05:02:38Z
+### wait-done 2026-11-20T05:04:38Z
+### slow_inject START 2026-11-20T05:04:38Z
+Da tiem 88 alert vao index 'wazuh-alerts-4.x-synthetic-insider'.
+Trai deu tren 60 ngay, tong 26341 dong du lieu khach hang.
+
+Doi mot chu ky quet cua correlator (60s) roi chay --analyze.
+### slow_inject END 2026-11-20T05:04:39Z
+### slow_analyze START 2026-11-20T05:04:39Z
+========================================================================
+PHAN 1 - Rule tuong quan hien tai co bat duoc khong?
+========================================================================
+
+  KHONG co alert tuong quan nao cho 'ketoantruong'.
+  Dung nhu du doan trong docs/bao-ve-hoi-dong.md, tinh huong C.
+
+  Ly do, tung rule mot:
+    mass_data_export_by_user  - nguong 5 lan/30 phut; noi gian lam 1 lan/ngay
+    100131 xuat hang loat     - can >= 10000 dong; moi lan chi 300-900
+    100122 ngoai gio          - dang nhap trong gio hanh chinh
+    impossible_travel         - 1 IP duy nhat
+    account_takeover_to_exfil - khong co giai doan do mat khau
+
+  Sau xa hon: cua so dai nhat trong toan he thong la 7200s (2 gio).
+  Hanh vi trai 60 ngay nam ngoai tam nhin cua MOI rule, ve KIEN TRUC
+  chu khong phai ve tinh chinh nguong.
+
+========================================================================
+PHAN 2 - Neu co loai rule `cumulative` thi sao?
+========================================================================
+
+  Tong so lan xuat du lieu trong 60 ngay, theo tai khoan:
+
+  Tai khoan             So lan xuat
+  ----------------------------------
+  ketoan1                       155
+  ttmai                          57
+  lvminh                         56
+  ketoantruong                   44
+  nvhung                         30
+  itadmin                        14
+
+  Voi mot rule dang:
+      type: cumulative
+      window: 5184000        # 60 ngay
+      group_by: data.dstuser
+      min_count: 30
+
+  ...tai khoan noi gian se noi bat ngay - trong khi moi rule hien tai deu mu.
+
+  Day la thay doi NHO voi engine: them mot loai rule dem tich luy va
+  cho phep `window` lon. Khong doi kien truc.
+### slow_analyze END 2026-11-20T05:04:40Z
+### slow_cleanup START 2026-11-20T05:04:40Z
+Da xoa index 'wazuh-alerts-4.x-synthetic-insider'.
+Luu y: alert tuong quan da sinh ra trong siem-correlated-* KHONG bi xoa theo.
+### slow_cleanup END 2026-11-20T05:04:40Z
+### ALL DONE 2026-11-20T05:04:40Z
