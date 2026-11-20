@@ -11,3 +11,4 @@
 | 2026-11-18T11:09:58+07:00 | K3 - recall lan 2 | simulate_attack 2026-11-18T11:03:22+07:00 -> 2026-11-18T11:09:58+07:00 |
 | 2026-11-18T11:10:04+07:00 | K - do lan 2 xong (K1-K4) | FP=0 / 734.36h; recall 6/6; file: fp-window.txt capacity-day20.txt recall-day20.txt report-day20.txt; chua keo ve laptop (K5) |
 | 2026-11-20T10:45:21+07:00 | F2 - import dashboard SIEM-raw (bo sot luc trien khai) | Lan dau 422 (migrationVersion 7.10.0); sua build_dashboard.py (bo migrationVersion, bang dung schema bucket), import lai OK, dashboard hien du cot |
+| 2026-11-20T17:40:11+07:00 | Sua bo loc 100122/100123 + do lai Recall ngoai gio | 4 luat them 100122/100123; unit test 9/9; recall ngoai gio 17:32-17:38 = 6/6 (8 alert 100122, 0 alert 100110); file recall-ngoaigio-2026-11-20.txt |

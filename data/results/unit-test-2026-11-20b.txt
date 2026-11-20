@@ -1,0 +1,11 @@
+# Unit test engine sau khi sua bo loc 100122/100123 - 2026-11-20T14:06:22+07:00
+tests/test_engine.py::test_load_rules PASSED                             [ 11%]
+tests/test_engine.py::test_build_filter_range_suffix PASSED              [ 22%]
+tests/test_engine.py::test_threshold PASSED                              [ 33%]
+tests/test_engine.py::test_distinct_respects_cardinality PASSED          [ 44%]
+tests/test_engine.py::test_sequence_order PASSED                         [ 55%]
+tests/test_engine.py::test_doc_id_stable PASSED                          [ 66%]
+tests/test_engine.py::test_doc_id_stable_across_bucket_boundary PASSED   [ 77%]
+tests/test_engine.py::test_threshold_first_seen_from_agg PASSED          [ 88%]
+tests/test_engine.py::test_dang_nhap_thanh_cong_gom_ca_ngoai_gio PASSED  [100%]
+============================== 9 passed in 0.36s ===============================

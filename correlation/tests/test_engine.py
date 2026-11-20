@@ -204,6 +204,28 @@ def test_threshold_first_seen_from_agg():
     print("[OK] threshold lay first_seen tu agg min @timestamp")
 
 
+def test_dang_nhap_thanh_cong_gom_ca_ngoai_gio():
+    """Rule con 100122/100123 (ngoai gio, cuoi tuan) thay alert cha 100110.
+
+    Filter nao bat 'dang nhap thanh cong' bang 100110 thi phai bat ca 100122
+    va 100123, neu khong chuoi chiem tai khoan ngoai gio se bi bo sot
+    (FN do Recall ngay 18/10/2026 - Chu nhat).
+    """
+    filters = []
+    for r in load_rules(RULES_DIR):
+        filters.append((r.id, r.filter))
+        filters.extend((f"{r.id}/{st.name}", st.filter) for st in r.stages)
+    checked = 0
+    for name, flt in filters:
+        ids = flt.get("rule.id") or []
+        if "100110" in ids:
+            checked += 1
+            missing = {"100122", "100123"} - set(ids)
+            assert not missing, f"{name} thieu {sorted(missing)}"
+    assert checked >= 4
+    print(f"[OK] {checked} filter dang nhap thanh cong gom ca 100122/100123")
+
+
 if __name__ == "__main__":
     for name, fn in sorted(globals().items()):
         if name.startswith("test_") and callable(fn):

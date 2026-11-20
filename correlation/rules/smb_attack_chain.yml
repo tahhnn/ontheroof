@@ -22,7 +22,7 @@
       min_count: 1
     - name: dang_nhap_thanh_cong
       filter:
-        rule.id: ["100110", "5715", "60106", "40112"]  # 40112 = Wazuh "fail roi success" (SSH that: 5715 khong phat, 40112 phat, co san data.srcip)
+        rule.id: ["100110", "100122", "100123", "5715", "60106", "40112"]  # 100122/100123 = 100110 ngoai gio (rule con thay alert cha); 40112 = Wazuh "fail roi success" (SSH that: 5715 khong phat, 40112 phat, co san data.srcip)
       min_count: 1
   summary: "IP {key}: do mat khau that bai nhieu lan roi dang nhap thanh cong"
 
@@ -44,7 +44,7 @@
       min_count: 3
     - name: dang_nhap_thanh_cong
       filter:
-        rule.id: ["100110"]
+        rule.id: ["100110", "100122", "100123"]  # ngoai gio/cuoi tuan Wazuh ghi 100122/100123 thay cho 100110
       min_count: 1
     - name: xuat_du_lieu
       filter:
@@ -61,7 +61,7 @@
   distinct_field: data.srcip
   min_cardinality: 3
   filter:
-    rule.id: ["100110", "5715", "40112"]
+    rule.id: ["100110", "100122", "100123", "5715", "40112"]
   description: >
     Mot tai khoan dang nhap thanh cong tu tu 3 dia chi IP tro len trong 15 phut.
     Thuong la tai khoan dung chung hoac thong tin dang nhap bi ro ri.
@@ -85,7 +85,7 @@
       min_count: 1
     - name: thu_dang_nhap
       filter:
-        rule.id: ["100111", "100110", "5710", "5715", "40112"]
+        rule.id: ["100111", "100110", "100122", "100123", "5710", "5715", "40112"]
       min_count: 1
   summary: "IP {key}: quet cong roi chuyen sang tan cong dang nhap"
 
