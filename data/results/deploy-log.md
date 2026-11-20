@@ -10,3 +10,4 @@
 | 2026-11-18T11:01:59+07:00 | Ket thuc cua so FP | Chot truoc K3 (recall bom tan cong). Cua so 2026-10-18T20:40:10+07:00 -> 2026-11-18T11:01:59+07:00; tre so voi ke hoach 05-07/11 |
 | 2026-11-18T11:09:58+07:00 | K3 - recall lan 2 | simulate_attack 2026-11-18T11:03:22+07:00 -> 2026-11-18T11:09:58+07:00 |
 | 2026-11-18T11:10:04+07:00 | K - do lan 2 xong (K1-K4) | FP=0 / 734.36h; recall 6/6; file: fp-window.txt capacity-day20.txt recall-day20.txt report-day20.txt; chua keo ve laptop (K5) |
+| 2026-11-20T10:45:21+07:00 | F2 - import dashboard SIEM-raw (bo sot luc trien khai) | Lan dau 422 (migrationVersion 7.10.0); sua build_dashboard.py (bo migrationVersion, bang dung schema bucket), import lai OK, dashboard hien du cot |

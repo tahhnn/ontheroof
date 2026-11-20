@@ -1,0 +1,16 @@
+Unable to find image 'python:3.12-slim' locally
+============================= test session starts ==============================
+platform linux -- Python 3.12.16, pytest-9.2.0, pluggy-1.7.0 -- /usr/local/bin/python
+rootdir: /c
+collecting ... collected 8 items
+
+tests/test_engine.py::test_load_rules PASSED                             [ 12%]
+tests/test_engine.py::test_build_filter_range_suffix PASSED              [ 25%]
+tests/test_engine.py::test_threshold PASSED                              [ 37%]
+tests/test_engine.py::test_distinct_respects_cardinality PASSED          [ 50%]
+tests/test_engine.py::test_sequence_order PASSED                         [ 62%]
+tests/test_engine.py::test_doc_id_stable PASSED                          [ 75%]
+tests/test_engine.py::test_doc_id_stable_across_bucket_boundary PASSED   [ 87%]
+tests/test_engine.py::test_threshold_first_seen_from_agg PASSED          [100%]
+
+============================== 8 passed in 0.38s ===============================

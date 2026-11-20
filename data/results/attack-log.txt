@@ -1,2 +1,3 @@
 2026-10-18T16:38:49+07:00 2026-10-18T16:40:54+07:00 full-attack.sh fs01 (giai doan G)
 2026-11-18T11:03:22+07:00 2026-11-18T11:09:58+07:00 eval_detection --recall (buoc K3)
+2026-11-20T10:41:39+07:00 2026-11-20T10:41:43+07:00 simulate_attack --scenario full (demo, chup anh bao cao)

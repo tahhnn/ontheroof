@@ -1,0 +1,34 @@
+
+[1m===== NHOM 1 - Trang thai dang nhap phai neo ^OK$ / ^FAILED$ =====[0m
+  [32mPASS[0m  AUTH result=OK -> dang nhap thanh cong               -> 100110
+  [32mPASS[0m  AUTH result=NOTOK KHONG duoc la thanh cong           -> 100103 (khac 100110, dung)
+  [32mPASS[0m  AUTH result=TOKEN_EXPIRED KHONG duoc la thanh cong   -> 100103 (khac 100110, dung)
+  [32mPASS[0m  AUTH result=BLOCKED KHONG duoc la thanh cong         -> 100103 (khac 100110, dung)
+  [32mPASS[0m  AUTH result=FAILED -> dang nhap that bai             -> 100111
+  [32mPASS[0m  AUTH result=FAILED_OK KHONG duoc la that bai         -> 100103 (khac 100111, dung)
+  [32mPASS[0m  AUTH result=NOT_FAILED KHONG duoc la that bai        -> 100103 (khac 100111, dung)
+
+[1m===== NHOM 2 - Nguong 10000 dong phai so BANG SO, khong dem chu so =====[0m
+  [32mPASS[0m  rows=10000 -> xuat hang loat (dung nguong)           -> 100131
+  [32mPASS[0m  rows=25000 -> xuat hang loat                         -> 100131
+  [32mPASS[0m  rows=9999 KHONG duoc la xuat hang loat               -> 100130 (khac 100131, dung)
+  [32mPASS[0m  rows=00012 KHONG duoc la xuat hang loat (5 chu so, 12 dong) -> 100130 (khac 100131, dung)
+  [32mPASS[0m  rows=00001 KHONG duoc la xuat hang loat              -> 100130 (khac 100131, dung)
+
+[1m===== NHOM 3 - Dong log hong phai roi vao 100101, khong duoc bien mat =====[0m
+  [32mPASS[0m  thieu truong file= -> bao decoder mu                 -> 100101
+  [32mPASS[0m  sai thu tu truong -> bao decoder mu                  -> 100101
+  [32mPASS[0m  gia tri co khoang trang -> bao decoder mu            -> 100101
+
+[1m===== NHOM 4 - Cap quyen: admin phai tach khoi quyen thuong =====[0m
+  [32mPASS[0m  PERM role=admin -> cap quyen ADMIN                   -> 100141
+  [32mPASS[0m  PERM role=viewer KHONG duoc la cap quyen admin       -> 100140 (khac 100141, dung)
+  [32mPASS[0m  PERM role=administrator_readonly KHONG duoc la admin -> 100140 (khac 100141, dung)
+
+[1m===== KET QUA =====[0m
+  18/18 ca dat.
+  [32mTat ca ca kiem thu am tinh deu dat.[0m
+
+  Luu y trung thuc de noi voi hoi dong: bo ca nay phu 4 nhom loi DA BIET.
+  No khong chung minh khong con loi cung loai - chi chung minh 4 loi da vap
+  se khong quay lai. Moi khi phat hien loi moi, them mot ca vao day.
