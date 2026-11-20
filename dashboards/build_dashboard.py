@@ -51,16 +51,17 @@ def viz(vis_id: str, title: str, vis_state: dict, query: str = "") -> dict:
                 "id": INDEX_PATTERN_ID,
             }
         ],
-        "migrationVersion": {"visualization": "7.10.0"},
     }
 
 
-def terms_agg(agg_id: int, field: str, size: int, order_by: str = "1") -> dict:
+def terms_agg(agg_id: int, field: str, size: int, order_by: str = "1", schema: str = "segment") -> dict:
+    # Bang (type "table") phai dung schema "bucket" (Split rows); "segment" chi danh cho bieu do.
+    # Dung "segment" cho bang thi OSD 2.13 van tinh bucket nhung AN cot ten (chi con cot Count).
     return {
         "id": str(agg_id),
         "enabled": True,
         "type": "terms",
-        "schema": "segment",
+        "schema": schema,
         "params": {
             "field": field,
             "size": size,
@@ -135,7 +136,7 @@ VISUALIZATIONS = [
         {
             "title": "Rule tuong quan kich hoat nhieu nhat",
             "type": "table",
-            "aggs": [COUNT_AGG, terms_agg(2, "correlation_rule", 10)],
+            "aggs": [COUNT_AGG, terms_agg(2, "correlation_rule", 10, schema="bucket")],
             "params": {"perPage": 10, "showPartialRows": False, "showTotal": False},
         },
     ),
@@ -145,7 +146,7 @@ VISUALIZATIONS = [
         {
             "title": "Doi tuong bi canh bao nhieu nhat",
             "type": "table",
-            "aggs": [COUNT_AGG, terms_agg(2, "entity", 15)],
+            "aggs": [COUNT_AGG, terms_agg(2, "entity", 15, schema="bucket")],
             "params": {"perPage": 10, "showPartialRows": False, "showTotal": False},
         },
     ),
@@ -155,7 +156,7 @@ VISUALIZATIONS = [
         {
             "title": "Alert muc critical",
             "type": "table",
-            "aggs": [COUNT_AGG, terms_agg(2, "entity", 10)],
+            "aggs": [COUNT_AGG, terms_agg(2, "entity", 10, schema="bucket")],
             "params": {"perPage": 10, "showPartialRows": False, "showTotal": False},
         },
         query="severity: critical",
@@ -208,7 +209,6 @@ def build_dashboard() -> dict:
             },
         },
         "references": references,
-        "migrationVersion": {"dashboard": "7.10.0"},
     }
 
 
