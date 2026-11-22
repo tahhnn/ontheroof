@@ -250,6 +250,8 @@ stage_B() {
 
   step "Kiem tra giai doan B"
   check "ossec.vps.conf co use_password yes" '<use_password>yes</use_password>' "grep use_password '$SN/config/wazuh_manager/ossec.vps.conf'"
+  # Sua ossec.conf ma quen chay lai B4 thi manager van doc ban cu (gap 22/11/2026 khi sua active response)
+  check "ossec.vps.conf dong bo voi ossec.conf (chi khac use_password)" '^ok$' "sed 's#<use_password>no</use_password>#<use_password>yes</use_password>#' '$SN/config/wazuh_manager/ossec.conf' | cmp -s - '$SN/config/wazuh_manager/ossec.vps.conf' && echo ok"
   check "authd.pass ton tai, khong rong" '^ok$' "[ -s '$AUTHD_PASS' ] && echo ok"
   check "Port quan tri trong compose config bind 127.0.0.1; 1514/1515 mo" '^ok$' "(cd '$SN' && docker compose config --format json) | python3 -c '
 import json, sys
@@ -428,6 +430,7 @@ stage_E() {
   for h in $ENDPOINTS; do
     # Thieu tzdata thi TZ bi bo qua, dong ho van UTC -> log nen lech 7 tieng
     check "$h dong ho gio VN (+07)" '^\+0700$' "docker exec $h date +%z"
+    check "$h co iptables (active response firewall-drop)" "^iptables v" "docker exec $h iptables -V"
   done
   local hr dow cnt; hr="$(TZ=Asia/Ho_Chi_Minh date +%H)"; dow="$(TZ=Asia/Ho_Chi_Minh date +%u)"
   sleep 60

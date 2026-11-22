@@ -1,0 +1,34 @@
+# Kiem chung active response firewall-drop sau khi sua - 2026-11-22 (gio VN)
+# Sua: endpoint them iptables + cap NET_ADMIN; 100120 location local; 100220 location all;
+#      white_list 127.0.0.1, 172.19.0.1-5 (gateway, correlator, indexer, manager, dashboard).
+# Attacker = container 172.19.0.9. Lenh:
+#   simulate_attack.py --scenario bruteforce --srcip 172.19.0.9 --via-agent erp01
+#   simulate_attack.py --scenario portscan --srcip 203.0.113.111
+
+## Alert (Indexer)
+23:45:35  100120 lv10 erp01          srcip 172.19.0.9     erpapp: nghi ngo brute force
+23:45:37  651    lv3  erp01          srcip 172.19.0.9     Host Blocked by firewall-drop Active Response
+23:45:50  100220 lv10 wazuh.manager  srcip 203.0.113.111  Nghi ngo quet cong
+23:45:50  651    lv3  fs01 / pc01 / erp01                 Host Blocked by firewall-drop Active Response
+
+## iptables + ket noi tu attacker (23:46:28)
+erp01: -A INPUT -s 203.0.113.111/32 -j DROP -A INPUT -s 172.19.0.9/32 -j DROP 
+fs01: -A INPUT -s 203.0.113.111/32 -j DROP 
+pc01: -A INPUT -s 203.0.113.111/32 -j DROP 
+erp01:22 KHONG toi duoc
+fs01:22 mo
+
+## Tu go chan (timeout 600 giay), nhat ky active-responses.log erp01
+23:45:35 add 172.19.0.9     -> 23:55:36 delete 172.19.0.9     (601 s)
+23:45:50 add 203.0.113.111  -> 23:55:51 delete 203.0.113.111  (601 s)
+Sau go chan (23:55:58): erp01/fs01/pc01 0 luat DROP; attacker mo lai duoc erp01:22
+
+## Truoc khi sua (cung ngay, 20:57-21:07)
+manager: "The iptables file 'iptables' is not accessible" (100220 chay trong container manager)
+erp01:   cung loi; van sinh alert 651 -> 651 khong phai bang chung da chan
+
+## Ghi chu
+- Lan thu dau (23:42:50) IP bi go sau ~2 phut: manager nap cau hinh moi -> 3 agent khoi dong lai
+  (ossec.log "Shutdown received. Deleting responses") -> Wazuh go het lenh chan dang hieu luc.
+- Manager tren VPS doc ossec.vps.conf (sinh tu ossec.conf bang buoc B4 vps-deploy.sh); sua ossec.conf
+  phai sinh lai file nay. vps-deploy.sh da them kiem tra dong bo.
