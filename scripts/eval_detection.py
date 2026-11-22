@@ -63,7 +63,10 @@ SCENARIO_EXPECT = {
         ("brute_force_then_success", "203.0.113.77"),
         ("account_takeover_to_exfil", "nvhung"),
     ],
+    # Can --via-agent erp01: hanh dong that tren may (sudo, sua file -> FIM).
+    "priv-config": [("privilege_then_config_change", "erp01")],
 }
+NEED_AGENT = {"priv-config"}
 
 
 def _label(pair: tuple[str, str]) -> str:
@@ -167,7 +170,8 @@ def count_fp(s: requests.Session, start: str, end: str, exclude: list[str] | Non
 # ---------- do recall ----------
 
 
-def measure_recall(s: requests.Session, delay: float, scenarios: list[str]) -> None:
+def measure_recall(s: requests.Session, delay: float, scenarios: list[str],
+                   via_agent: str | None = None) -> None:
     """Chay tung kich ban, doi correlator quet, kiem tra rule ky vong co no khong."""
     results = []
     for name in scenarios:
@@ -180,7 +184,7 @@ def measure_recall(s: requests.Session, delay: float, scenarios: list[str]) -> N
         cmd = [
             sys.executable, "scripts/simulate_attack.py",
             "--scenario", name, "--delay", str(delay),
-        ]
+        ] + (["--via-agent", via_agent] if via_agent else [])
         proc = subprocess.run(cmd, capture_output=True, text=True)
         if proc.returncode != 0:
             print(f"  Chay kich ban that bai: {proc.stderr[:300]}")
@@ -291,6 +295,9 @@ def main() -> int:
                         help="--delay truyen cho simulate_attack.py (giu <= 1.0)")
     parser.add_argument("--scenario", action="append", choices=sorted(SCENARIO_EXPECT),
                         help="chi chay kich ban nay (lap lai duoc); mac dinh chay tat ca")
+    parser.add_argument("--via-agent", metavar="CONTAINER",
+                        help="truyen cho simulate_attack.py: ghi su kien ERP vao app.log trong "
+                             "container (vd erp01); bat buoc cho kich ban priv-config")
     parser.add_argument("--report", action="store_true", help="tong hop chi so")
     parser.add_argument("--tp", type=int, default=0)
     parser.add_argument("--fn", type=int, default=0)
@@ -322,7 +329,12 @@ def main() -> int:
         return 0
 
     if args.recall:
-        measure_recall(s, args.delay, args.scenario or sorted(SCENARIO_EXPECT))
+        names = args.scenario or [n for n in sorted(SCENARIO_EXPECT)
+                                  if args.via_agent or n not in NEED_AGENT]
+        if not args.via_agent and set(names) & NEED_AGENT:
+            print(f"Kich ban {sorted(set(names) & NEED_AGENT)} can --via-agent erp01")
+            return 2
+        measure_recall(s, args.delay, names, args.via_agent)
         return 0
 
     parser.print_help()

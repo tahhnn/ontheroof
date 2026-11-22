@@ -16,6 +16,14 @@ tran ra ngoai cua so va rule KHONG kich hoat. Giu --delay <= 1.0 khi demo.
 
 Sau khi chay, kiem tra alert tren dashboard (index wazuh-alerts-*) va alert
 tuong quan (index siem-correlated-*).
+
+--via-agent erp01: ghi su kien ERP thang vao /var/log/erpapp/app.log trong container
+erp01 (docker exec) thay vi gui syslog toi manager. Alert khi do mang agent.name=erp01
+nhu log nghiep vu that, khong don het ve "wazuh.manager". Su kien firewall (fw01) van
+gui syslog vi firewall that cung day syslog ve manager. Kich ban priv-config chi chay
+duoc voi --via-agent vi can hanh dong that tren may (sudo, sua file cau hinh):
+
+    python scripts/simulate_attack.py --scenario priv-config --via-agent erp01
 """
 
 from __future__ import annotations
@@ -23,6 +31,7 @@ from __future__ import annotations
 import argparse
 import random
 import socket
+import subprocess
 import sys
 import time
 from datetime import datetime
@@ -52,11 +61,34 @@ SCAN_PORTS = [
 
 
 class Event(NamedTuple):
-    """Mot su kien log kem nguon sinh ra no."""
+    """Mot su kien log kem nguon sinh ra no.
+
+    tag ACTION: khong phai dong log ma la lenh shell chay trong container --via-agent
+    (hanh dong that tren may, vi du sudo hay sua file de FIM bat duoc).
+    """
 
     host: str
     tag: str
     message: str
+
+
+ACTION = "__action__"
+APP_LOG = "/var/log/erpapp/app.log"
+
+
+def now_vn() -> datetime:
+    """Gio VN nhu dong ho cua container endpoint (may chay script co the la UTC)."""
+    try:
+        from zoneinfo import ZoneInfo
+        return datetime.now(ZoneInfo("Asia/Ho_Chi_Minh"))
+    except Exception:  # khong co tzdata tren may chay script
+        return datetime.now()
+
+
+def file_line(ev: Event) -> str:
+    """Dong log dang file - cung dinh dang voi app-logger.py trong erp01."""
+    ts = now_vn().strftime("%b %d %H:%M:%S")
+    return f"{ts} {ev.host} {ev.tag}: {ev.message}"
 
 
 def syslog_line(ev: Event) -> str:
@@ -196,6 +228,21 @@ def scenario_full(srcip: str, user: str) -> list[Event]:
     return events
 
 
+def scenario_priv_config(srcip: str, user: str) -> list[Event]:
+    """Leo quyen roi doi cau hinh tren CUNG may erp01 -> privilege_then_config_change.
+
+    Buoc 1 co hai dau vet: ERP ghi PERM grant admin (100141) va ketoan1 sudo len root
+    that (auth.log -> 5402). Buoc 2 sua /etc/erpapp/config.conf -> FIM realtime
+    (rule.groups syscheck). Dong cau hinh them vao co ghi chu "demo" de nhan ra.
+    """
+    stamp = now_vn().strftime("%Y%m%d-%H%M%S")
+    return [
+        ev_perm_grant("ketoan1", "ketoan1", srcip),
+        Event(ERP_HOST, ACTION, "su - ketoan1 -c \"echo 'Ketoan@123' | sudo -S -p '' id\" >/dev/null 2>&1 || true"),
+        Event(ERP_HOST, ACTION, f"echo 'extra_admin=svc_backup  # demo priv-config {stamp}' >> /etc/erpapp/config.conf"),
+    ]
+
+
 def scenario_all(srcip: str, user: str) -> list[Event]:
     """Chay lan luot moi kich ban - dung khi muon do dashboard co du loai alert."""
     events: list[Event] = []
@@ -216,6 +263,7 @@ SCENARIOS = {
     "impossible-travel": lambda ip, user: scenario_impossible_travel(user),
     "insider": lambda ip, user: scenario_insider(),
     "full": lambda ip, user: scenario_full(ip, user),
+    "priv-config": lambda ip, user: scenario_priv_config("192.168.10.21", user),
     "all": lambda ip, user: scenario_all(ip, user),
 }
 
@@ -229,8 +277,33 @@ EXPECTED = {
     "impossible-travel": "100110 + impossible_travel",
     "insider": "100130, 100131, 100150 + mass_data_export_by_user",
     "full": "100120, 100141, 100131, 100150 + brute_force_then_success, account_takeover_to_exfil",
+    "priv-config": "100141, 5402, syscheck + privilege_then_config_change (can --via-agent)",
     "all": "tat ca cac rule tren",
 }
+
+
+class AgentWriter:
+    """Ghi dong log vao file trong container qua mot tien trinh docker exec giu mo."""
+
+    def __init__(self, container: str):
+        self.container = container
+        self.proc = subprocess.Popen(
+            ["docker", "exec", "-i", container, "sh", "-c", f"cat >> {APP_LOG}"],
+            stdin=subprocess.PIPE, text=True, bufsize=1,
+        )
+
+    def write(self, line: str) -> None:
+        assert self.proc.stdin is not None
+        self.proc.stdin.write(line + "\n")
+        self.proc.stdin.flush()
+
+    def action(self, cmd: str) -> None:
+        subprocess.run(["docker", "exec", self.container, "sh", "-c", cmd], check=True)
+
+    def close(self) -> None:
+        assert self.proc.stdin is not None
+        self.proc.stdin.close()
+        self.proc.wait(timeout=10)
 
 
 def main() -> int:
@@ -244,26 +317,47 @@ def main() -> int:
         "--delay", type=float, default=1.0, help="giay giua cac su kien (giu <= 1.0)"
     )
     parser.add_argument("--print-only", action="store_true", help="chi in, khong gui")
+    parser.add_argument(
+        "--via-agent", metavar="CONTAINER",
+        help="ghi su kien ERP vao app.log trong container (vd erp01) thay vi gui syslog",
+    )
     args = parser.parse_args()
 
     events = SCENARIOS[args.scenario](args.srcip, args.user)
+    if any(ev.tag == ACTION for ev in events) and not args.via_agent and not args.print_only:
+        print(f"Kich ban '{args.scenario}' can --via-agent (hanh dong that tren may).", file=sys.stderr)
+        return 2
     print(f"Kich ban '{args.scenario}': {len(events)} su kien")
     print(f"Alert cho doi: {EXPECTED[args.scenario]}\n")
 
     sock = None if args.print_only else socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    agent = AgentWriter(args.via_agent) if args.via_agent and not args.print_only else None
 
     for i, ev in enumerate(events, 1):
-        line = syslog_line(ev)
-        print(f"[{i}/{len(events)}] {line}")
-        if sock:
-            sock.sendto(line.encode(), (args.host, args.port))
+        if ev.tag == ACTION:
+            print(f"[{i}/{len(events)}] ({args.via_agent or 'via-agent'}) $ {ev.message}")
+            if agent:
+                agent.action(ev.message)
+        elif args.via_agent and ev.host == ERP_HOST:
+            line = file_line(ev)
+            print(f"[{i}/{len(events)}] ({args.via_agent}:{APP_LOG}) {line}")
+            if agent:
+                agent.write(line)
+        else:
+            line = syslog_line(ev)
+            print(f"[{i}/{len(events)}] {line}")
+            if sock:
+                sock.sendto(line.encode(), (args.host, args.port))
         # Khong ngu khi chi in: --print-only dung de xem truoc, khong mo phong thoi gian.
         if sock and i < len(events):
             time.sleep(args.delay)
 
+    if agent:
+        agent.close()
     if sock:
         sock.close()
-        print(f"\nDa gui {len(events)} su kien toi {args.host}:{args.port}")
+        dich = f"{args.host}:{args.port}" + (f" va {args.via_agent}:{APP_LOG}" if agent else "")
+        print(f"\nDa gui {len(events)} su kien toi {dich}")
         print("Alert tuong quan xuat hien sau toi da mot chu ky quet (POLL_INTERVAL, mac dinh 60s).")
     return 0
 

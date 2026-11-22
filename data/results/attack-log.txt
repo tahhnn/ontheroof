@@ -8,3 +8,4 @@
 2026-11-20T12:04:39+07:00 2026-11-20T12:04:40+07:00 slow_analyze (tinh huong phan bien 5.8)
 2026-11-20T12:04:40+07:00 2026-11-20T12:04:40+07:00 slow_cleanup (tinh huong phan bien 5.8)
 2026-11-20T17:32:00+07:00 2026-11-20T17:38:36+07:00 recall ngoai gio (sau sua bo loc 100122/100123)
+2026-11-22T20:50:57+07:00 2026-11-22T20:58:49+07:00 recall qua agent erp01 (--via-agent), Chu nhat

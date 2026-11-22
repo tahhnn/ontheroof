@@ -1,0 +1,92 @@
+# Recall qua agent erp01 (--via-agent), Chu nhat - bat dau 2026-11-22T20:50:57+07:00
+
+==========================================================================
+KICH BAN: exfil   ky vong: mass_data_export_by_user [nvhung]
+==========================================================================
+  Da gui su kien. Doi correlator quet (75s)...
+  [TP]  mass_data_export_by_user [nvhung]
+  [?]   privilege_then_config_change [erp01]  - no ngoai ky vong (co the do du lieu con lai tu lan truoc)
+
+==========================================================================
+KICH BAN: full   ky vong: brute_force_then_success [203.0.113.77], account_takeover_to_exfil [nvhung]
+==========================================================================
+  Da gui su kien. Doi correlator quet (75s)...
+  [TP]  brute_force_then_success [203.0.113.77]
+  [TP]  account_takeover_to_exfil [nvhung]
+  [?]   mass_data_export_by_user [nvhung]  - no ngoai ky vong (co the do du lieu con lai tu lan truoc)
+  [?]   privilege_then_config_change [erp01]  - no ngoai ky vong (co the do du lieu con lai tu lan truoc)
+
+==========================================================================
+KICH BAN: impossible-travel   ky vong: impossible_travel [nvhung]
+==========================================================================
+  Da gui su kien. Doi correlator quet (75s)...
+  [TP]  impossible_travel [nvhung]
+  [?]   account_takeover_to_exfil [nvhung]  - no ngoai ky vong (co the do du lieu con lai tu lan truoc)
+  [?]   brute_force_then_success [203.0.113.77]  - no ngoai ky vong (co the do du lieu con lai tu lan truoc)
+  [?]   mass_data_export_by_user [nvhung]  - no ngoai ky vong (co the do du lieu con lai tu lan truoc)
+  [?]   privilege_then_config_change [erp01]  - no ngoai ky vong (co the do du lieu con lai tu lan truoc)
+
+==========================================================================
+KICH BAN: insider   ky vong: mass_data_export_by_user [ketoan1]
+==========================================================================
+  Da gui su kien. Doi correlator quet (75s)...
+  [TP]  mass_data_export_by_user [ketoan1]
+  [?]   account_takeover_to_exfil [nvhung]  - no ngoai ky vong (co the do du lieu con lai tu lan truoc)
+  [?]   brute_force_then_success [203.0.113.77]  - no ngoai ky vong (co the do du lieu con lai tu lan truoc)
+  [?]   impossible_travel [nvhung]  - no ngoai ky vong (co the do du lieu con lai tu lan truoc)
+  [?]   mass_data_export_by_user [nvhung]  - no ngoai ky vong (co the do du lieu con lai tu lan truoc)
+  [?]   noisy_agent_high_severity [erp01]  - no ngoai ky vong (co the do du lieu con lai tu lan truoc)
+  [?]   privilege_then_config_change [erp01]  - no ngoai ky vong (co the do du lieu con lai tu lan truoc)
+
+==========================================================================
+KICH BAN: priv-config   ky vong: privilege_then_config_change [erp01]
+==========================================================================
+  Da gui su kien. Doi correlator quet (75s)...
+  [TP]  privilege_then_config_change [erp01]
+  [?]   account_takeover_to_exfil [nvhung]  - no ngoai ky vong (co the do du lieu con lai tu lan truoc)
+  [?]   brute_force_then_success [203.0.113.77]  - no ngoai ky vong (co the do du lieu con lai tu lan truoc)
+  [?]   impossible_travel [nvhung]  - no ngoai ky vong (co the do du lieu con lai tu lan truoc)
+  [?]   mass_data_export_by_user [ketoan1]  - no ngoai ky vong (co the do du lieu con lai tu lan truoc)
+  [?]   mass_data_export_by_user [nvhung]  - no ngoai ky vong (co the do du lieu con lai tu lan truoc)
+  [?]   noisy_agent_high_severity [erp01]  - no ngoai ky vong (co the do du lieu con lai tu lan truoc)
+
+==========================================================================
+KICH BAN: scan-then-login   ky vong: scan_then_login_attempt [203.0.113.77]
+==========================================================================
+  Da gui su kien. Doi correlator quet (75s)...
+  [TP]  scan_then_login_attempt [203.0.113.77]
+  [?]   account_takeover_to_exfil [nvhung]  - no ngoai ky vong (co the do du lieu con lai tu lan truoc)
+  [?]   brute_force_then_success [203.0.113.77]  - no ngoai ky vong (co the do du lieu con lai tu lan truoc)
+  [?]   impossible_travel [nvhung]  - no ngoai ky vong (co the do du lieu con lai tu lan truoc)
+  [?]   mass_data_export_by_user [ketoan1]  - no ngoai ky vong (co the do du lieu con lai tu lan truoc)
+  [?]   mass_data_export_by_user [nvhung]  - no ngoai ky vong (co the do du lieu con lai tu lan truoc)
+  [?]   noisy_agent_high_severity [erp01]  - no ngoai ky vong (co the do du lieu con lai tu lan truoc)
+  [?]   privilege_then_config_change [erp01]  - no ngoai ky vong (co the do du lieu con lai tu lan truoc)
+
+==========================================================================
+TONG HOP RECALL
+==========================================================================
+
+  Kich ban              Ky vong   Bat duoc   Ket qua
+  ------------------------------------------------------------
+  exfil                       1          1   dat
+  full                        2          2   dat
+  impossible-travel           1          1   dat
+  insider                     1          1   dat
+  priv-config                 1          1   dat
+  scan-then-login             1          1   dat
+  ------------------------------------------------------------
+  TONG                        7          7
+
+  Recall = TP/(TP+FN) = 7/7 = 100.0%
+
+  Dung cho buoc 3:  --tp 7 --fn 0
+
+  LUU Y trung thuc: day la Recall tren chinh bo kich ban do minh viet
+  (kiem chung vong tron - xem cau 12). No do do THONG SUOT cua chuoi xu ly,
+  khong do duoc kha nang phat hien tan cong that.
+
+# Alert lop 1-2 trong cua so 2026-11-22T13:50:57Z -> 2026-11-22T13:58:49Z theo agent va rule
+  erp01 53 [('100131', 18), ('100111', 11), ('100123', 7), ('100120', 3), ('100150', 3), ('651', 3), ('100141', 2), ('5501', 2), ('5502', 2), ('5402', 1), ('550', 1)]
+  wazuh.manager 1 [('100220', 1)]
+# Ket thuc 2026-11-22T20:58:49+07:00
