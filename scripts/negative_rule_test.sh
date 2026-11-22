@@ -37,7 +37,7 @@ must() {
   local want="$1" desc="$2" line="$3"
   local got
   got=$(run_logtest "$line")
-  if [[ "$got" == "$want" ]]; then
+  if [[ "$got" =~ ^($want)$ ]]; then
     printf '  \033[32mPASS\033[0m  %-52s -> %s\n' "$desc" "$got"
     PASS=$((PASS + 1))
   else
@@ -53,7 +53,7 @@ must_not() {
   local forbidden="$1" desc="$2" line="$3"
   local got
   got=$(run_logtest "$line")
-  if [[ "$got" == "$forbidden" ]]; then
+  if [[ "$got" =~ ^($forbidden)$ ]]; then
     printf '  \033[31mFAIL\033[0m  %-52s -> KHONG duoc ra %s nhung da ra\n' "$desc" "$forbidden"
     printf '        log: %s\n' "$line"
     FAIL=$((FAIL + 1))
@@ -67,21 +67,27 @@ must_not() {
 section() { printf '\n\033[1m===== %s =====\033[0m\n' "$1"; }
 
 # ---------------------------------------------------------------------------
+# Dang nhap thanh cong co 3 rule.id tuy GIO CHAY test: 100110 trong gio hanh chinh,
+# 100122 ngoai gio ngay thuong, 100123 cuoi tuan (rule con thay alert cha). So sanh
+# voi ca nhom, neu khong test FAIL vao buoi toi/cuoi tuan, va te hon: must_not 100110
+# se PASS sai khi log loi bi nhan la thanh cong nhung mang 100122/100123.
+SUCCESS='100110|100122|100123'
+
 section "NHOM 1 - Trang thai dang nhap phai neo ^OK\$ / ^FAILED\$"
 # Day la loi da vap. Khong neo thi NOTOK/TOKEN_EXPIRED/BLOCKED deu lot vao rule
 # "dang nhap thanh cong", khien brute_force_then_success ket luan NGUOC: tan cong
 # bi khoa tai khoan lai bi bao la da chiem duoc tai khoan.
 
-must     100110 "AUTH result=OK -> dang nhap thanh cong" \
+must     "$SUCCESS" "AUTH result=OK -> dang nhap thanh cong" \
   'Aug 25 13:40:12 erp01 erpapp: AUTH result=OK user=nvhung srcip=192.168.10.24 reason=none path=/api/login'
 
-must_not 100110 "AUTH result=NOTOK KHONG duoc la thanh cong" \
+must_not "$SUCCESS" "AUTH result=NOTOK KHONG duoc la thanh cong" \
   'Aug 25 13:40:12 erp01 erpapp: AUTH result=NOTOK user=nvhung srcip=192.168.10.24 reason=none path=/api/login'
 
-must_not 100110 "AUTH result=TOKEN_EXPIRED KHONG duoc la thanh cong" \
+must_not "$SUCCESS" "AUTH result=TOKEN_EXPIRED KHONG duoc la thanh cong" \
   'Aug 25 13:40:12 erp01 erpapp: AUTH result=TOKEN_EXPIRED user=nvhung srcip=192.168.10.24 reason=expired path=/api/login'
 
-must_not 100110 "AUTH result=BLOCKED KHONG duoc la thanh cong" \
+must_not "$SUCCESS" "AUTH result=BLOCKED KHONG duoc la thanh cong" \
   'Aug 25 13:40:12 erp01 erpapp: AUTH result=BLOCKED user=nvhung srcip=192.168.10.24 reason=locked path=/api/login'
 
 must     100111 "AUTH result=FAILED -> dang nhap that bai" \

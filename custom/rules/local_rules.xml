@@ -196,6 +196,9 @@
     <weekday>weekdays</weekday>
     <time>10:30 - 00:30</time>
     <description>erpapp: dang nhap ngoai gio lam viec - user $(dstuser) tu $(srcip)</description>
+    <mitre>
+      <id>T1078</id>
+    </mitre>
     <group>anomaly,</group>
   </rule>
 
@@ -203,6 +206,9 @@
     <if_sid>100110</if_sid>
     <weekday>weekends</weekday>
     <description>erpapp: dang nhap ngoai gio lam viec - user $(dstuser) tu $(srcip)</description>
+    <mitre>
+      <id>T1078</id>
+    </mitre>
     <group>anomaly,</group>
   </rule>
 
@@ -256,6 +262,11 @@
     <if_sid>100140</if_sid>
     <field name="erp.role">^admin$|^superadmin$</field>
     <description>erpapp: CAP QUYEN ADMIN cho $(dstuser) boi $(srcuser) tu $(srcip)</description>
+    <!-- rule con khong ke thua <mitre> cua 100140 nen phai gan lai -->
+    <mitre>
+      <id>T1078</id>
+      <id>T1098</id>
+    </mitre>
     <group>privilege_escalation,</group>
   </rule>
 
@@ -264,11 +275,29 @@
     <if_sid>100100</if_sid>
     <field name="erp.action">^update_price$</field>
     <description>erpapp: sua gia don hang $(erp.order) ($(erp.old_price) -> $(erp.new_price)) boi $(srcuser)</description>
+    <mitre>
+      <id>T1565.001</id>
+    </mitre>
     <group>fraud,</group>
   </rule>
 
 </group>
 
+
+<!--
+  Tinh chinh rootcheck: tren image ubuntu:22.04, /bin/diff va /usr/bin/diff chua chuoi
+  "/dev/full" nen khop chu ky trojan Generic ('/dev/[^n]') cua rootcheck -> rule 510
+  muc 7 lap lai moi lan quet tren ca 3 endpoint (438 alert trong 30 ngay, 18/10-22/11/2026).
+  Ha xuong level 0 CHI cho hai file nay; trojan tren file khac van bao 510.
+  Dai 100300-100399: tinh chinh luat co san cua Wazuh (khong phai nguon log moi).
+-->
+<group name="ossec,rootcheck,local,">
+  <rule id="100300" level="0">
+    <if_sid>510</if_sid>
+    <match>Trojaned version of file '/bin/diff' detected|Trojaned version of file '/usr/bin/diff' detected</match>
+    <description>Rootcheck: bo qua canh bao trojan gia tren diff (chuoi /dev/full khop chu ky Generic)</description>
+  </rule>
+</group>
 
 <group name="syslog,firewall,local,">
   <!--
