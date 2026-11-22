@@ -9,3 +9,6 @@
 2026-11-20T12:04:40+07:00 2026-11-20T12:04:40+07:00 slow_cleanup (tinh huong phan bien 5.8)
 2026-11-20T17:32:00+07:00 2026-11-20T17:38:36+07:00 recall ngoai gio (sau sua bo loc 100122/100123)
 2026-11-22T20:50:57+07:00 2026-11-22T20:58:49+07:00 recall qua agent erp01 (--via-agent), Chu nhat
+2026-11-22T21:12:01+07:00 2026-11-22T21:12:16+07:00 tan cong SSH that tu attacker vao fs01 (full-attack.sh + privesc.sh)
+2026-11-22T21:12:26+07:00 2026-11-22T21:14:42+07:00 tan cong SSH that tu attacker vao fs01 (full-attack.sh + privesc.sh, lan 2 sau khi xoa known_hosts cu)
+2026-11-22T21:17:09+07:00 2026-11-22T21:17:09+07:00 don dau vet: xoa cron.evil + backdoor_admin tren fs01, dong demo priv-config tren erp01 (FIM bao xoa/sua)

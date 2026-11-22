@@ -15,4 +15,8 @@
 | 2026-11-22T20:45:51+07:00 | Sua mui gio endpoint | Image endpoint thieu tzdata -> dong ho UTC, app-logger lech 7 tieng tu dau dot do; them tzdata, build lai, tao lai erp01/pc01/fs01 (volume giu nguyen, 3 agent Active) |
 | 2026-11-22T20:49:19+07:00 | Bat FIM realtime /etc/erpapp tren erp01 | Truoc do chi fs01 co; vps-deploy.sh da sua de bat ca erp01 |
 | 2026-11-22T20:58:49+07:00 | Recall qua agent erp01 (Chu nhat) | --via-agent erp01, 7/7 (them priv-config); 7 alert 100123, 0 alert 100110; file recall-via-agent-2026-11-22.txt |
-| 2026-11-22T21:00:00+07:00 | Mo cua so FP moi | Log nen dung gio + bo luat co 100122/100123. Do sau >= 3 ngay lam viec: python3 scripts/eval_detection.py --fp-window 2026-11-22T21:00:00+07:00 <KET_THUC> |
+| 2026-11-23T00:00:00+07:00 | Mo cua so FP moi | Log nen dung gio + bo luat co 100122/100123. Doi tu 21:00 sang 00:00 23/11 vi 21:12-21:15 con chay tan cong SSH that. Cron 08:00 26/11 chay /home/analysis/fp-window-2.sh -> fp-window-2.txt, baseline-2.txt |
+| 2026-11-22T21:05:00+07:00 | Gan MITRE cho luat tu viet | 100122/100123 T1078; 100141 T1078+T1098; 100150 T1565.001; nap lai manager, test_rules OK, negative 18/18 (sau khi sua test phu thuoc gio) |
+| 2026-11-22T21:17:00+07:00 | Tinh chinh rootcheck 510 | Rule 100300 level 0 cho trojan gia /bin/diff, /usr/bin/diff (chuoi /dev/full); 3 lan quet sau do: 0 alert 510 |
+| 2026-11-22T21:14:42+07:00 | Tan cong SSH that attacker -> fs01 | full-attack.sh + privesc.sh: 135 alert lop 1-2 (luat co san Wazuh), brute_force_then_success [172.19.0.9], privilege_then_config_change [fs01]; da don dau vet |
+| 2026-11-22T21:16:16+07:00 | Phat lai bo luat moi tren cua so FP cu | replay_fp.py 734.36h: 0 finding (doi chieu truoc tren 4h ngay 20/11: khop 10/10 finding live) |

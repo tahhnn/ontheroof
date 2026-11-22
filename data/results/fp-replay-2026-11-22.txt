@@ -1,0 +1,12 @@
+# Phat lai bo luat sau sua 100122/100123 (commit 845f502) tren cua so FP cu - 2026-11-22T21:16:16+07:00
+Phat lai 7 luat tren 2026-10-18T13:40:10+00:00 -> 2026-11-18T04:01:59+00:00 (734.36 gio), buoc 60s
+  brute_force_then_success         0
+  account_takeover_to_exfil        0
+  impossible_travel                0
+  scan_then_login_attempt          0
+  privilege_then_config_change     0
+  noisy_agent_high_severity        0
+  mass_data_export_by_user         0
+
+Tong finding: 0 trong 734.36 gio
+Dung cho buoc 3:  --fp 0 --hours 734.36
