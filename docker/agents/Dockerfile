@@ -4,6 +4,8 @@ FROM ubuntu:22.04
 
 ARG DEBIAN_FRONTEND=noninteractive
 
+# tzdata: khong co goi nay thi TZ=Asia/Ho_Chi_Minh bi bo qua, dong ho container
+# van la UTC -> app-logger sinh log 'gio hanh chinh' lech 7 tieng (phat hien 22/11/2026).
 # Goi toi thieu cho: cai .deb (dpkg), agent chay (libc, procps),
 # tao log that de agent doc (rsyslog, openssh-server), va tien debug (curl, vim, net-tools).
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -21,6 +23,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
         sudo \
         python3 \
         cron \
+        tzdata \
     && rm -rf /var/lib/apt/lists/*
 
 # sshd can thu muc runtime + host key; login that se sinh log /var/log/auth.log

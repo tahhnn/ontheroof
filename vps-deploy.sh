@@ -402,11 +402,14 @@ stage_E() {
         docker exec erp01 python3 -c "cfg='/var/ossec/etc/ossec.conf'; s=open(cfg).read(); a=open('/tmp/lf.xml').read(); i=s.rfind('</ossec_config>'); open(cfg,'w').write(s[:i]+a+s[i:])"
       fi
     fi
-    if [ "$h" = fs01 ]; then
-      docker exec fs01 bash -c '
+    # FIM realtime /etc/erpapp ca tren erp01: su kien cap quyen (100141, sudo 5402/5403)
+    # sinh tren erp01, luat privilege_then_config_change ghep theo agent.name nen file
+    # cau hinh bi sua cung phai bao tu erp01 (truoc 22/11/2026 chi bat tren fs01).
+    if [ "$h" = fs01 ] || [ "$h" = erp01 ]; then
+      docker exec "$h" bash -c '
         grep -q "/etc/erpapp" /var/ossec/etc/ossec.conf || \
         sed -i "s|<directories>/etc,/usr/bin,/usr/sbin</directories>|&\n    <directories realtime=\"yes\" check_all=\"yes\" report_changes=\"yes\">/etc/erpapp</directories>|" /var/ossec/etc/ossec.conf'
-      docker exec fs01 grep -q "/etc/erpapp" /var/ossec/etc/ossec.conf || c_fail "fs01: khong chen duoc FIM /etc/erpapp (khong tim thay dong neo <directories>/etc,...)"
+      docker exec "$h" grep -q "/etc/erpapp" /var/ossec/etc/ossec.conf || c_fail "$h: khong chen duoc FIM /etc/erpapp (khong tim thay dong neo <directories>/etc,...)"
     fi
     docker exec "$h" /var/ossec/bin/wazuh-control restart >/dev/null || c_fail "$h: wazuh-control restart loi"
   done
@@ -421,6 +424,11 @@ stage_E() {
   wait_check "erp01 doc /var/log/erpapp/app.log" 'app.log' "docker exec erp01 grep 'Analyzing file' /var/ossec/logs/ossec.log" 60
   check "app-logger dang chay tren erp01" '^[1-9]' "docker exec erp01 sh -c 'grep -l \"app-logge[r]\" /proc/[0-9]*/cmdline 2>/dev/null | wc -l'"
   wait_check "fs01 FIM realtime /etc/erpapp" '/etc/erpapp' "docker exec fs01 grep 'Directory set for real time' /var/ossec/logs/ossec.log" 90
+  wait_check "erp01 FIM realtime /etc/erpapp" '/etc/erpapp' "docker exec erp01 grep 'Directory set for real time' /var/ossec/logs/ossec.log" 90
+  for h in $ENDPOINTS; do
+    # Thieu tzdata thi TZ bi bo qua, dong ho van UTC -> log nen lech 7 tieng
+    check "$h dong ho gio VN (+07)" '^\+0700$' "docker exec $h date +%z"
+  done
   local hr dow cnt; hr="$(TZ=Asia/Ho_Chi_Minh date +%H)"; dow="$(TZ=Asia/Ho_Chi_Minh date +%u)"
   sleep 60
   cnt="$(idx_get 'wazuh-alerts-*/_count?q=agent.name:erp01' | grep -o '"count":[0-9]*' | cut -d: -f2)"
