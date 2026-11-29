@@ -1,0 +1,143 @@
+# Demo tan cong tu dong - bat dau 2026-11-26T09:00:01+07:00
+[09:00:01] Doi do FP xong (/home/analysis/SIEM-raw/data/results/fp-window-2.txt)...
+[09:00:01] Do FP da xong: 2026-11-26T08:00:01+07:00 fp-window-2 xong
+[09:00:01] Kiem tra dieu kien
+[09:00:01]   OK   4 agent Active
+[09:00:01]   OK   correlator dang chay
+[09:00:01]   OK   attacker dang chay
+[09:00:01]   OK   erp01 gio VN
+[09:00:01]   OK   erp01 co iptables
+[09:00:01]   OK   fs01 gio VN
+[09:00:02]   OK   fs01 co iptables
+[09:00:02]   OK   pc01 gio VN
+[09:00:02]   OK   pc01 co iptables
+[09:00:02]   OK   Indexer tra loi
+[09:00:02] A. Recall qua agent erp01 (7 kich ban)
+
+==========================================================================
+KICH BAN: exfil   ky vong: mass_data_export_by_user [nvhung]
+==========================================================================
+  Da gui su kien. Doi correlator quet (75s)...
+  [TP]  mass_data_export_by_user [nvhung]
+
+==========================================================================
+KICH BAN: full   ky vong: brute_force_then_success [203.0.113.77], account_takeover_to_exfil [nvhung]
+==========================================================================
+  Da gui su kien. Doi correlator quet (75s)...
+  [TP]  brute_force_then_success [203.0.113.77]
+  [TP]  account_takeover_to_exfil [nvhung]
+  [?]   mass_data_export_by_user [nvhung]  - no ngoai ky vong (co the do du lieu con lai tu lan truoc)
+
+==========================================================================
+KICH BAN: impossible-travel   ky vong: impossible_travel [nvhung]
+==========================================================================
+  Da gui su kien. Doi correlator quet (75s)...
+  [TP]  impossible_travel [nvhung]
+  [?]   account_takeover_to_exfil [nvhung]  - no ngoai ky vong (co the do du lieu con lai tu lan truoc)
+  [?]   brute_force_then_success [203.0.113.77]  - no ngoai ky vong (co the do du lieu con lai tu lan truoc)
+  [?]   mass_data_export_by_user [nvhung]  - no ngoai ky vong (co the do du lieu con lai tu lan truoc)
+
+==========================================================================
+KICH BAN: insider   ky vong: mass_data_export_by_user [ketoan1]
+==========================================================================
+  Da gui su kien. Doi correlator quet (75s)...
+  [TP]  mass_data_export_by_user [ketoan1]
+  [?]   account_takeover_to_exfil [nvhung]  - no ngoai ky vong (co the do du lieu con lai tu lan truoc)
+  [?]   brute_force_then_success [203.0.113.77]  - no ngoai ky vong (co the do du lieu con lai tu lan truoc)
+  [?]   impossible_travel [nvhung]  - no ngoai ky vong (co the do du lieu con lai tu lan truoc)
+  [?]   mass_data_export_by_user [nvhung]  - no ngoai ky vong (co the do du lieu con lai tu lan truoc)
+  [?]   noisy_agent_high_severity [erp01]  - no ngoai ky vong (co the do du lieu con lai tu lan truoc)
+
+==========================================================================
+KICH BAN: priv-config   ky vong: privilege_then_config_change [erp01]
+==========================================================================
+  Da gui su kien. Doi correlator quet (75s)...
+  [TP]  privilege_then_config_change [erp01]
+  [?]   account_takeover_to_exfil [nvhung]  - no ngoai ky vong (co the do du lieu con lai tu lan truoc)
+  [?]   brute_force_then_success [203.0.113.77]  - no ngoai ky vong (co the do du lieu con lai tu lan truoc)
+  [?]   impossible_travel [nvhung]  - no ngoai ky vong (co the do du lieu con lai tu lan truoc)
+  [?]   mass_data_export_by_user [ketoan1]  - no ngoai ky vong (co the do du lieu con lai tu lan truoc)
+  [?]   mass_data_export_by_user [nvhung]  - no ngoai ky vong (co the do du lieu con lai tu lan truoc)
+  [?]   noisy_agent_high_severity [erp01]  - no ngoai ky vong (co the do du lieu con lai tu lan truoc)
+
+==========================================================================
+KICH BAN: scan-then-login   ky vong: scan_then_login_attempt [203.0.113.77]
+==========================================================================
+  Da gui su kien. Doi correlator quet (75s)...
+  [TP]  scan_then_login_attempt [203.0.113.77]
+  [?]   account_takeover_to_exfil [nvhung]  - no ngoai ky vong (co the do du lieu con lai tu lan truoc)
+  [?]   brute_force_then_success [203.0.113.77]  - no ngoai ky vong (co the do du lieu con lai tu lan truoc)
+  [?]   impossible_travel [nvhung]  - no ngoai ky vong (co the do du lieu con lai tu lan truoc)
+  [?]   mass_data_export_by_user [ketoan1]  - no ngoai ky vong (co the do du lieu con lai tu lan truoc)
+  [?]   mass_data_export_by_user [nvhung]  - no ngoai ky vong (co the do du lieu con lai tu lan truoc)
+  [?]   noisy_agent_high_severity [erp01]  - no ngoai ky vong (co the do du lieu con lai tu lan truoc)
+  [?]   privilege_then_config_change [erp01]  - no ngoai ky vong (co the do du lieu con lai tu lan truoc)
+
+==========================================================================
+TONG HOP RECALL
+==========================================================================
+
+  Kich ban              Ky vong   Bat duoc   Ket qua
+  ------------------------------------------------------------
+  exfil                       1          1   dat
+  full                        2          2   dat
+  impossible-travel           1          1   dat
+  insider                     1          1   dat
+  priv-config                 1          1   dat
+  scan-then-login             1          1   dat
+  ------------------------------------------------------------
+  TONG                        7          7
+
+  Recall = TP/(TP+FN) = 7/7 = 100.0%
+
+  Dung cho buoc 3:  --tp 7 --fn 0
+
+  LUU Y trung thuc: day la Recall tren chinh bo kich ban do minh viet
+  (kiem chung vong tron - xem cau 12). No do do THONG SUOT cua chuoi xu ly,
+  khong do duoc kha nang phat hien tan cong that.
+[09:07:55] B. Tan cong SSH that attacker -> fs01
+===== [1/3] RECON fs01 =====
+===== [2/3] BRUTE-FORCE fs01 =====
+===== [3/3] DANG NHAP THANH CONG (tai khoan da lo) =====
+uid=1000(ketoan1) gid=1000(ketoan1) groups=1000(ketoan1),27(sudo)
+VAO_DUOC_ROI
+===== xong. Kiem tra alert tren dashboard =====
+===== [1/3] Dang nhap bang tai khoan da chiem: ketoan1@fs01 =====
+===== [2/3] LEO THANG QUYEN: sudo len root =====
+[sudo] password for ketoan1: uid=0(root) gid=0(root) groups=0(root)
+===== [3/3] CAM CHOT: sua file cau hinh he thong (FIM bat) =====
+[sudo] password for ketoan1: ===== xong. Kiem tra rule 5402/5403 + syscheck + tuong quan privilege_then_config_change =====
+[09:10:13]   Doi correlator quet (150s)...
+  Finding lop 3 sau phan B: 10
+    2026-11-26T02:11:52 brute_force_then_success [172.19.0.9] critical
+    2026-11-26T02:11:52 brute_force_then_success [203.0.113.77] critical
+    2026-11-26T02:11:52 account_takeover_to_exfil [nvhung] critical
+    2026-11-26T02:11:52 impossible_travel [nvhung] high
+    2026-11-26T02:11:52 scan_then_login_attempt [203.0.113.77] high
+    2026-11-26T02:11:52 privilege_then_config_change [erp01] high
+    2026-11-26T02:11:52 privilege_then_config_change [fs01] high
+    2026-11-26T02:11:52 noisy_agent_high_severity [erp01] medium
+    2026-11-26T02:11:52 mass_data_export_by_user [nvhung] high
+    2026-11-26T02:11:52 mass_data_export_by_user [ketoan1] high
+[09:12:43] C. Active response: do mat khau ERP tu IP that cua attacker (172.19.0.9) qua erp01
+[09:13:21]   iptables erp01: -A INPUT -s 172.19.0.9/32 -j DROP -A INPUT -s 203.0.113.77/32 -j DROP 
+  attacker -> erp01:22 KHONG toi duoc
+  attacker -> fs01:22 mo
+
+# Alert lop 1-2 trong cua so demo 2026-11-26T09:00:02+07:00 -> 2026-11-26T09:13:24+07:00, theo agent va rule
+  fs01 135 [('5710', 46), ('5503', 37), ('5760', 17), ('5501', 8), ('5502', 8), ('40112', 5), ('5551', 5), ('5402', 3), ('5712', 2), ('550', 1), ('554', 1), ('5763', 1), ('651', 1)]
+  erp01 72 [('100111', 22), ('100131', 18), ('100110', 13), ('100150', 4), ('651', 4), ('100120', 3), ('100141', 2), ('5501', 2), ('5502', 2), ('5402', 1), ('550', 1)]
+  pc01 1 [('651', 1)]
+  wazuh.manager 1 [('100220', 1)]
+  MITRE: [('T1110.001', 100), ('T1021.004', 63), ('T1567', 18), ('T1078', 17), ('T1110', 16), ('T1565.001', 6), ('T1548.003', 4), ('T1098', 2), ('T1046', 1)]
+# Finding lop 3 trong cua so demo
+  brute_force_then_success 2 ['172.19.0.9', '203.0.113.77']
+  mass_data_export_by_user 2 ['ketoan1', 'nvhung']
+  privilege_then_config_change 2 ['erp01', 'fs01']
+  account_takeover_to_exfil 1 ['nvhung']
+  impossible_travel 1 ['nvhung']
+  noisy_agent_high_severity 1 ['erp01']
+  scan_then_login_attempt 1 ['203.0.113.77']
+[09:13:24] Don dau vet
+[09:13:24] Xong. IP 172.19.0.9 tu duoc go chan tren erp01 sau 600 giay.
+# Ket thuc 2026-11-26T09:13:24+07:00

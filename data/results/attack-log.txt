@@ -12,3 +12,7 @@
 2026-11-22T21:12:01+07:00 2026-11-22T21:12:16+07:00 tan cong SSH that tu attacker vao fs01 (full-attack.sh + privesc.sh)
 2026-11-22T21:12:26+07:00 2026-11-22T21:14:42+07:00 tan cong SSH that tu attacker vao fs01 (full-attack.sh + privesc.sh, lan 2 sau khi xoa known_hosts cu)
 2026-11-22T21:17:09+07:00 2026-11-22T21:17:09+07:00 don dau vet: xoa cron.evil + backdoor_admin tren fs01, dong demo priv-config tren erp01 (FIM bao xoa/sua)
+2026-11-26T09:00:02+07:00 2026-11-26T09:07:55+07:00 demo tu dong: recall qua agent erp01 (--via-agent)
+2026-11-26T09:07:55+07:00 2026-11-26T09:10:13+07:00 demo tu dong: tan cong SSH that tu attacker vao fs01 (full-attack.sh + privesc.sh)
+2026-11-26T09:12:43+07:00 2026-11-26T09:13:24+07:00 demo tu dong: active response bruteforce ERP srcip 172.19.0.9 qua erp01 (tu go sau 600s)
+2026-11-26T09:13:24+07:00 2026-11-26T09:13:24+07:00 demo tu dong: don dau vet (cron.evil, backdoor_admin tren fs01; dong demo priv-config tren erp01)
