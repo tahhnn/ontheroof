@@ -3049,7 +3049,7 @@ Với mỗi điểm, phần giải thích nói rõ vấn đề là gì, vì sao 
   >
   > **Gợi ý trả lời.** “Lần 5 là lần chạy lại tự động trong giờ hành chính để kiểm chứng lần 4. Em đã ghi ở mục 4.3, bảng chưa cập nhật. Tệp gốc là `demo-2026-11-26.txt`.” Nếu được hỏi về các dòng `[?]` trong tệp đó: đó là finding còn lại của kịch bản trước trong cùng cửa sổ luật, không tính vào TP hay FN.
 
-- [ ] "1.480/1.479 điểm đo" ở mục 4.6: điểm thừa là lần chạy tay lúc bật cron (17:14 ngày 18/10), lệch lưới 30 phút; công thức số kỳ vọng làm tròn xuống nên không tính nó. Đo không thiếu điểm nào; nên sửa câu trong báo cáo cho rõ.
+- [ ] "1.480/1.479 điểm đo" ở mục 4.6: điểm thừa là lần chạy tay lúc bật cron (17:14 ngày 18/10), lệch lưới 30 phút; công thức số kỳ vọng làm tròn xuống nên không tính nó. Đo không thiếu điểm nào. **Đã sửa câu trong báo cáo ngày 01/12.**
 
   **Giải thích:**
   > **Vấn đề.** Mục 4.6 ghi “1.480/1.479 điểm đo”. Đọc nhanh thì giống như đo được nhiều hơn mức tối đa có thể. `health-summary.txt` còn in độ sẵn sàng 100,07%.
@@ -3063,6 +3063,8 @@ Với mỗi điểm, phần giải thích nói rõ vấn đề là gì, vì sao 
   > **Vì sao bị hỏi.** Tỉ lệ vượt 100% làm người đọc nghi cách tính.
   >
   > **Gợi ý trả lời.** “Điểm thừa là lần chụp tay lúc bật cron 17:14 ngày 18/10, lệch lưới 30 phút. Công thức kỳ vọng làm tròn xuống nên không tính nó. 1.479 điểm cron đều đủ.” Nên sửa câu trong báo cáo cho rõ như vậy.
+  >
+  > **Trạng thái.** Ngày 01/12/2026 câu trong mục 4.6 đã được viết lại: ghi 1.480 điểm đo so với 1.479 điểm kỳ vọng, nêu rõ điểm dư là lần chạy tay khi bật cron.
 
 - [ ] Syslog 514 trên VPS chỉ bind 127.0.0.1, trong khi thiết kế (2.3.2) nói nhận syslog từ LAN. Hướng trả lời: VPS không có thiết bị LAN thật; khi triển khai thật thì bind ra IP LAN và thu hẹp `allowed-ips`.
 
@@ -3193,7 +3195,7 @@ Với mỗi điểm, phần giải thích nói rõ vấn đề là gì, vì sao 
   >
   > **Gợi ý trả lời.** “Correlator đang dùng `admin`, em đã ghi đây là hạn chế. Cách sửa là tạo vai trò chỉ đọc `wazuh-alerts-*`, chỉ ghi `siem-correlated-*`, mount root CA vào container và bật xác minh chứng chỉ, như Kiến nghị số 3.” Bảng quyền chi tiết nằm ở câu 10 trong `docs/bao-ve-hoi-dong.md`.
 
-- [ ] Mục 2.6.7 và 4.9 vẫn ghi nhánh luật SSH "chưa kiểm chứng bằng log thật", trong khi mục 4.2 kể tấn công SSH thật ngày 22/11 và 26/11 đã kích hoạt `brute_force_then_success`. Chỉ nhánh Windows là chưa kiểm chứng.
+- [ ] Mục 2.6.7 và 4.9 từng ghi nhánh luật SSH "chưa kiểm chứng bằng log thật", trái với mục 4.2 (tấn công SSH thật 22/11 và 26/11 đã kích hoạt `brute_force_then_success`). **Đã sửa ngày 01/12:** nay chỉ nhánh Windows được ghi là chưa kiểm chứng.
 
   **Giải thích:**
   > **Vấn đề.** Báo cáo tự mâu thuẫn ở một điểm. Mục 2.6.7 và mục 4.9 viết rằng các nhánh luật dùng ID luật SSH của Wazuh (5710, 5715, 40112…) "chưa được kiểm chứng bằng log thật". Hai câu này viết từ trước ngày 22/11. Sau đó mục 4.2 và Recall lần 5 ghi lại hai lần tấn công SSH thật từ container attacker vào fs01 (22/11 và 26/11): lớp 1–2 sinh 135 alert, có 40112, và `brute_force_then_success [172.19.0.9]` được kích hoạt.
@@ -3201,8 +3203,10 @@ Với mỗi điểm, phần giải thích nói rõ vấn đề là gì, vì sao 
   > **Vì sao bị hỏi.** Thành viên hội đồng đọc kỹ sẽ thấy hai chỗ nói ngược nhau và hỏi "rốt cuộc đã kiểm chứng chưa".
   >
   > **Gợi ý trả lời.** "Nhánh SSH đã kiểm chứng bằng tấn công SSH thật ngày 22/11 và 26/11 (mục 4.2); câu ở mục 2.6.7 và 4.9 viết trước đó và cần sửa. Nhánh Windows (60106, 60122…) thì chưa kiểm chứng vì lab không có máy Windows." Tốt nhất là sửa hai câu đó trong báo cáo trước khi nộp.
+  >
+  > **Trạng thái.** Ngày 01/12/2026 đã sửa: mục 2.6.7 nay ghi nhánh SSH đã kiểm chứng bằng hai lần tấn công SSH thật, chỉ nhánh Windows chưa kiểm chứng; dòng tương ứng ở mục 4.9 cũng được sửa theo.
 
-- [ ] Hình 2.3, đoạn YAML ở mục 2.6.2 và Phụ lục C vẫn là bộ luật cũ trước 20/11: bộ lọc "đăng nhập thành công" chỉ có 100110, thiếu 100122/100123, trong khi tệp `smb_attack_chain.yml` thật đã có.
+- [ ] Hình 2.3, YAML ở mục 2.6.2 và Phụ lục C từng chép bộ luật cũ trước 20/11 (bộ lọc đăng nhập thành công chỉ có 100110). **Đã sửa ngày 01/12:** cả ba chỗ nay có 100122, 100123; Phụ lục C khớp từng dòng với `smb_attack_chain.yml`.
 
   **Giải thích:**
   > **Vấn đề.** Ngày 20/11, bốn luật tương quan được sửa để coi cả 100122 và 100123 (đăng nhập ngoài giờ) là "đăng nhập thành công", không chỉ 100110. Tệp thật `correlation/rules/smb_attack_chain.yml` đã có bản sửa. Nhưng ba chỗ trong báo cáo vẫn chép bộ luật cũ: Hình 2.3, đoạn YAML ví dụ ở mục 2.6.2 và toàn văn Phụ lục C. Ở đó bộ lọc đăng nhập thành công chỉ có `100110`.
@@ -3210,8 +3214,10 @@ Với mỗi điểm, phần giải thích nói rõ vấn đề là gì, vì sao 
   > **Vì sao bị hỏi.** Hội đồng có thể đối chiếu Phụ lục C với phần kể lỗi ở mục 2.6.7 và 4.3, rồi hỏi "luật trong phụ lục là bản trước hay sau khi sửa". Phụ lục cũ cũng làm người đọc tưởng lỗi chưa được sửa.
   >
   > **Gợi ý trả lời.** "Phụ lục C và Hình 2.3 chép bản trước 20/11; bản đang chạy trong repo đã có 100122, 100123 ở cả bốn luật, có unit test `test_dang_nhap_thanh_cong_gom_ca_ngoai_gio` bảo vệ." Nên thay Phụ lục C bằng nội dung tệp hiện tại trước khi nộp.
+  >
+  > **Trạng thái.** Ngày 01/12/2026 đã sửa: YAML ở mục 2.6.2, ô "Giai đoạn 2" của Hình 2.3 và bốn dòng trong Phụ lục C nay có 100122, 100123. Phụ lục C đã được so từng dòng với tệp thật và khớp.
 
-- [ ] Bảng 4.1 và phần Kết luận nói chế độ `all` chạy cả 8 kịch bản; trong mã nó ghép 5 kịch bản (71 sự kiện) và không có `priv-config`.
+- [ ] Bảng 4.1 và phần Kết luận từng nói chế độ `all` chạy cả 8 kịch bản. **Đã sửa ngày 01/12:** `all` ghép 5 kịch bản (71 sự kiện), bộ công cụ có 9 kịch bản tính cả `priv-config`.
 
   **Giải thích:**
   > **Vấn đề.** Bảng 4.1 ghi chế độ `all` là "chạy lần lượt tất cả kịch bản (71 sự kiện)"; phần Kết luận còn viết "chế độ all chạy lần lượt cả 8". Trong `scripts/simulate_attack.py`, hàm `scenario_all` chỉ ghép 5 kịch bản: scan-then-login, full, spray, impossible-travel, insider. Ba kịch bản đơn còn lại vẫn có mặt gián tiếp: bruteforce nằm trong full, portscan nằm trong scan-then-login, việc xuất dữ liệu của exfil có trong full và insider. Kịch bản `priv-config` (thêm ngày 22/11) không có trong `all`.
@@ -3219,6 +3225,8 @@ Với mỗi điểm, phần giải thích nói rõ vấn đề là gì, vì sao 
   > **Vì sao bị hỏi.** Con số 71 sự kiện và chữ "cả 8" không khớp nhau nếu ai đó đọc mã.
   >
   > **Gợi ý trả lời.** "`all` ghép 5 kịch bản và đã bao trùm hành vi của 3 kịch bản đơn còn lại, tổng 71 sự kiện; `priv-config` chạy riêng vì cần đi qua agent erp01." Có thể sửa câu trong Kết luận cho chính xác.
+  >
+  > **Trạng thái.** Ngày 01/12/2026 đã sửa: dòng `all` của Bảng 4.1 ghi rõ 5 kịch bản được ghép; phần Kết luận ghi 9 kịch bản (8 ở Bảng 4.1 và `priv-config`) cùng chế độ `all`.
 
 
 ---
