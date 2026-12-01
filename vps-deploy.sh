@@ -220,7 +220,7 @@ stage_B() {
   git status -sb | head -5
 
   step "B2. skip-worktree cho file chua mat khau"
-  git update-index --skip-worktree docker/single-node/.env docker/single-node/config/wazuh_indexer/internal_users.yml
+  git update-index --skip-worktree docker/single-node/.env docker/single-node/config/wazuh_indexer/internal_users.yml docker/single-node/config/wazuh_dashboard/wazuh.yml
 
   step "B3. Lop ghi de VPS (COMPOSE_FILE)"
   if grep -q '^COMPOSE_FILE=' "$ENV_FILE"; then
@@ -365,6 +365,11 @@ PY
   fi
   local pa; pa="$(port_audit)"
   check "Port quan tri van chi o 127.0.0.1" '^ok$' 'echo "$pa"'
+  # 01/12/2026: kibanaserver va wazuh-wui tung giu mat khau mac dinh, container attacker goi duoc
+  # API quan tri qua mang Docker. Ca ba tai khoan phai tu choi mat khau mac dinh (wazuh-wui: so tay runbook D6).
+  check "admin khong con mat khau mac dinh (401)" '^401$' "idx_code admin SecretPassword _plugins/_security/authinfo"
+  check "kibanaserver khong con mat khau mac dinh (401)" '^401$' "idx_code kibanaserver kibanaserver _plugins/_security/authinfo"
+  check "wazuh-wui khong con mat khau mac dinh (401)" '^401$' "curl -sk -m 20 -o /dev/null -w '%{http_code}' -u 'wazuh-wui:MyS3cr37P450r.*-' -X POST https://127.0.0.1:55500/security/user/authenticate"
   journal "D - doi mat khau $who" "$([ "$FAILS" -eq 0 ] && echo OK || echo "LOI - xem $LOGFILE")"
   printf '\nTu gio, truoc khi chay script do tren VPS:\n  export INDEXER_PASSWORD="$(grep '"'"'^INDEXER_PASSWORD='"'"' %s | cut -d= -f2-)"\n' "$ENV_FILE"
   finish "D ($who)"

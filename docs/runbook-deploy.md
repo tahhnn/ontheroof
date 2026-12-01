@@ -78,7 +78,7 @@ git clone https://github.com/tahhnn/ontheroof.git ~/SIEM-raw && cd ~/SIEM-raw
 git log --oneline -1                  # ghi commit vào nhật ký
 
 # B2. Không để lỡ commit mật khẩu thật từ VPS
-git update-index --skip-worktree docker/single-node/.env docker/single-node/config/wazuh_indexer/internal_users.yml
+git update-index --skip-worktree docker/single-node/.env docker/single-node/config/wazuh_indexer/internal_users.yml docker/single-node/config/wazuh_dashboard/wazuh.yml
 
 # B3. Bật lớp ghi đè VPS (bind port quản trị vào 127.0.0.1)
 echo "COMPOSE_FILE=docker-compose.yml:docker-compose.vps.yml" >> docker/single-node/.env
@@ -128,7 +128,15 @@ docker exec siem-raw-wazuh.indexer-1 bash -c 'export JAVA_HOME=/usr/share/wazuh-
 - D2. Thay dòng `hash:` của user `admin` trong `docker/single-node/config/wazuh_indexer/internal_users.yml`.
 - D3. Sửa `INDEXER_PASSWORD` trong `docker/single-node/.env`.
 - D4. `bash scripts/deploy.sh` (nạp lại user, tạo lại container có biến môi trường đổi).
-- D5. Lặp lại với `kibanaserver` ↔ `DASHBOARD_PASSWORD` nếu muốn.
+- D5. **Bắt buộc**: lặp lại với `kibanaserver` ↔ `DASHBOARD_PASSWORD` (`bash vps-deploy.sh D kibanaserver`). Có thể nạp riêng user bằng `securityadmin.sh -f .../internal_users.yml -t internalusers` thay vì chạy lại cả `deploy.sh`.
+- D6. **Bắt buộc**: đổi mật khẩu tài khoản Wazuh API `wazuh-wui` (vai trò `administrator`). API đòi mật khẩu có chữ hoa, chữ thường, số và một ký tự đặc biệt; dùng `.` để không vỡ khi đọc qua `.env`.
+  1. Đổi qua API bằng mật khẩu cũ: lấy token `POST https://127.0.0.1:55500/security/user/authenticate?raw=true`, tìm id (`GET /security/users?search=wazuh-wui`, thường là 2), rồi `PUT /security/users/<id>` với body `{"password": "<MAT-KHAU-MOI>"}`.
+  2. Sửa `API_PASSWORD` trong `.env` **và** dòng `password:` trong `docker/single-node/config/wazuh_dashboard/wazuh.yml` (dashboard đọc tệp này, không đọc `.env`).
+  3. `(cd docker/single-node && docker compose up -d --force-recreate wazuh.manager wazuh.dashboard)`. Bắt buộc tạo lại manager: mỗi lần khởi động, manager chạy `create_user.py` đặt mật khẩu `wazuh-wui` theo `API_PASSWORD` trong biến môi trường của container, nên nếu `.env` còn mật khẩu cũ thì lần khởi động sau sẽ trả mật khẩu về giá trị cũ.
+  4. Kiểm tra: mật khẩu mới trả 200, mật khẩu cũ trả 401, cả từ host lẫn từ một container trong mạng `siem-raw_default` (ví dụ `docker exec attacker curl ... https://wazuh.manager:55000/...`).
+- D7. `chmod 600` cho `.env`, `wazuh.yml` của dashboard và `authd.pass` (UID 1000 trên host trùng UID của user trong container dashboard/indexer nên container vẫn đọc được).
+
+Lý do D5–D7 là bắt buộc: ngày 01/12/2026 kiểm tra cho thấy `kibanaserver` và `wazuh-wui` vẫn giữ mật khẩu mặc định; cổng quản trị bind `127.0.0.1` chỉ chặn từ Internet, còn container attacker cùng mạng Docker vẫn gọi được `wazuh.manager:55000` (vai trò `administrator`) và `wazuh.indexer:9200`. Đã đổi cả hai cùng ngày.
 
 Mật khẩu có ký tự đặc biệt (`$`, `` ` ``, `"`, khoảng trắng) dễ vỡ khi đọc qua `.env` và shell. Nên dùng chữ + số dài.
 
