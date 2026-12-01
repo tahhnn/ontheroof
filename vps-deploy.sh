@@ -8,7 +8,7 @@
 #   bash vps-deploy.sh B                   # B1-B5: clone repo, cau hinh rieng VPS, tai goi agent
 #   bash vps-deploy.sh C                   # deploy.sh + kiem tra port/indexer/correlator/chung chi
 #   bash vps-deploy.sh D admin             # doi mat khau admin (nhap tu ban phim, khong qua tham so)
-#   bash vps-deploy.sh D kibanaserver      # (tuy chon)
+#   bash vps-deploy.sh D kibanaserver      # bat buoc (tu 01/12/2026); wazuh-wui doi tay theo runbook D6
 #   bash vps-deploy.sh E                   # 3 endpoint + attacker + agent + localfile + FIM
 #   bash vps-deploy.sh G                   # do nang luc, recall, 1 chuoi tan cong, ghi moc FP
 #   bash vps-deploy.sh H                   # health_snapshot + cron

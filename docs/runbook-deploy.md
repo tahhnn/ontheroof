@@ -118,7 +118,7 @@ bash scripts/deploy.sh
 
 ## 5. Giai đoạn D — Đổi mật khẩu mặc định
 
-*(Quy trình chưa kiểm chứng trên repo này — sổ tay 9.5.)* Port quản trị đã bind `127.0.0.1` nên đây là lớp bảo vệ thứ hai, không phải lớp duy nhất.
+*(Script `vps-deploy.sh D` chưa chạy trọn trên repo này — sổ tay 9.5. Các bước tương đương D5–D7 đã làm tay và kiểm chứng ngày 01/12/2026.)* Port quản trị đã bind `127.0.0.1` nên đây là lớp bảo vệ thứ hai, không phải lớp duy nhất.
 
 ```bash
 # D1. Sinh hash

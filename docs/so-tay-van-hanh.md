@@ -276,9 +276,9 @@ Firewall **ở tầng nhà cung cấp** (security group / cloud firewall), khôn
 ```bash
 git clone https://github.com/tahhnn/ontheroof.git SIEM-raw && cd SIEM-raw
 
-# .env và internal_users.yml đang được git theo dõi (giá trị demo).
+# .env, internal_users.yml và wazuh.yml (dashboard) đang được git theo dõi (giá trị demo).
 # Trên VPS sẽ sửa hai file này -> báo git bỏ qua thay đổi cục bộ, tránh lỡ commit mật khẩu.
-git update-index --skip-worktree docker/single-node/.env docker/single-node/config/wazuh_indexer/internal_users.yml
+git update-index --skip-worktree docker/single-node/.env docker/single-node/config/wazuh_indexer/internal_users.yml docker/single-node/config/wazuh_dashboard/wazuh.yml
 
 # Bật lớp ghi đè VPS
 echo "COMPOSE_FILE=docker-compose.yml:docker-compose.vps.yml" >> docker/single-node/.env

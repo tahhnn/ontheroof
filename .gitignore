@@ -27,3 +27,6 @@ Thumbs.db
 desktop.ini
 .claude
 *.deb
+# Ban sao luu co mat khau/hash (vd .env.bak-*, wazuh.yml.bak-*): khong bao gio commit
+docker/single-node/.env.bak*
+docker/single-node/config/**/*.bak*
