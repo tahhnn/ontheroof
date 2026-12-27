@@ -8,6 +8,10 @@ Quy ước nhãn:
 - **[Suy luận]** — kết luận logic rút ra từ code, chưa chạy thực nghiệm để xác nhận.
 - **[Chưa kiểm chứng]** — cần đo/chạy thử mới khẳng định được; có kèm lệnh kiểm tra.
 
+Cập nhật 21/12/2026: đồng bộ với báo cáo và hệ thống đang chạy trên VPS (đo FP, Recall, các tình
+huống mục 4.8, công thức `doc_id` mới, cổng trên VPS, số luật và số dòng code). Các lệnh `curl`
+dùng `-u admin` không kèm mật khẩu: curl sẽ hỏi mật khẩu, không ghi mật khẩu vào lịch sử lệnh.
+
 ---
 
 ## PHẦN I — Lõi kỹ thuật (engine tương quan)
@@ -128,8 +132,12 @@ impossible travel. Impossible travel đòi hỏi toạ độ địa lý và phé
 khac nhau"* — mô tả đúng. Chỉ có `id: impossible_travel` là dùng nhầm thuật ngữ ngành.
 [Đã kiểm chứng — `correlation/rules/smb_attack_chain.yml`]
 
-**Tỷ lệ dương tính giả: em chưa đo.** Đây là thiếu sót thật, và em không biện minh. Về mặt suy
-luận, các nguồn dương tính giả trong môi trường SME Việt Nam là:
+**Tỷ lệ dương tính giả: đã đo nhưng chưa đủ căn cứ.** Trong ba cửa sổ đo FP (734,36 giờ, 77 giờ,
+101,5 giờ) luật này không sinh alert nào. Tuy vậy, log nền do `app-logger.py` sinh ra được giới hạn
+tối đa 2 IP mỗi nhân viên (`MAX_DISTINCT_IP_PER_USER = 2`), tức cố ý nằm dưới ngưỡng 3 của luật.
+Vì vậy con số 0 không nói được gì về người dùng thật. [Đã kiểm chứng — báo cáo mục 4.5,
+`docker/agents/scripts/app-logger.py`] Về mặt suy luận, các nguồn dương tính giả trong môi trường
+SME Việt Nam là:
 
 1. Nhân viên đổi qua lại 4G ↔ Wi-Fi văn phòng ↔ VPN nhà — mỗi lần đổi là một IP mới.
 2. IP động của FTTH gia đình đổi khi modem reconnect.
@@ -144,7 +152,7 @@ mà chưa có số liệu FP thì em đồng ý là chưa đủ căn cứ.
 **Việc phải làm trước khi dùng thật:**
 
 - Đổi `id` thành `concurrent_multi_ip_login` cho đúng bản chất.
-- Chạy `scripts/benign_traffic.py` ít nhất 24 giờ để có FP rate thực đo.
+- Chạy ở chế độ chỉ ghi nhận trên người dùng thật vài tuần để có FP rate thực đo.
 - Bổ sung `exclude` cho dải IP LAN nội bộ và VPN công ty — đổi IP trong cùng dải nội bộ không
   mang thông tin.
 - Nếu muốn đúng nghĩa impossible travel: bật GeoIP của Wazuh, thêm loại rule `velocity`.
@@ -188,20 +196,30 @@ dưới `precision_threshold` (mặc định 3000). Với ngưỡng `min_cardina
 **Terms agg chính xác hay xấp xỉ?** Xấp xỉ **khi index có nhiều primary shard**, vì mỗi shard trả
 top-N cục bộ rồi mới gộp. Một shard thì chính xác. Index `siem-correlated-*` đặt
 `number_of_shards: 1` [Đã kiểm chứng — `correlation/siem_correlator/sinks.py`], nhưng
-`wazuh-alerts-*` dùng template của Wazuh, em **chưa kiểm chứng** số shard:
+`wazuh-alerts-*` dùng template của Wazuh với **3 primary shard**. [Đã kiểm chứng 21/12/2026 — cả
+57 index `wazuh-alerts-*` trên VPS đều `pri = 3`]
 
 ```bash
-curl -sk -u admin:SecretPassword "https://localhost:9200/_cat/indices/wazuh-alerts-*?v&h=index,pri,rep,docs.count"
+curl -sk -u admin "https://127.0.0.1:9200/_cat/indices/wazuh-alerts-*?v&h=index,pri,rep,docs.count"
 ```
 
-Nếu `pri > 1`, cần thêm `"shard_size"` lớn hơn `size` trong agg để giảm sai số.
+Vậy agg `terms` của engine là **xấp xỉ**, và engine chưa đặt `shard_size`. Sai số chỉ xuất hiện khi
+số khoá trong một cửa sổ lớn hơn số bucket mỗi shard trả về; với vài chục tài khoản và vài máy như
+hiện tại thì không ảnh hưởng. [Suy luận] Khi mở rộng, thêm `"shard_size"` lớn hơn `size` trong agg.
 
 ### Câu 5 — `doc_id` và nhân bản alert
 
-Công thức: `bucket = int(window_end.timestamp()) // rule.window`, với `window_end = datetime.now()`
-tại thời điểm chạy. [Đã kiểm chứng — `engine.py`, property `doc_id`]
+**Công thức hiện tại (đã sửa):** `bucket = int(anchor.timestamp()) // rule.window`, với
+`anchor = first_seen or window_end` — neo theo **sự kiện sớm nhất** của finding, không theo giờ
+quét. [Đã kiểm chứng — `engine.py` dòng 35–50] Unit test
+`test_doc_id_stable_across_bucket_boundary` tái hiện đúng lỗi cũ (cửa sổ trượt qua mốc chia ô) và
+xác nhận `_id` không đổi. Lần chạy thử 19/12/2026: sau nhiều vòng quét vẫn đúng 3 alert tương
+quan, không sinh bản trùng.
 
-**Diễn biến chính xác với `brute_force_then_success` (window 1800s, poll 60s):**
+Phần dưới đây giữ lại để giải thích **vì sao phải sửa** — đó là phân tích của công thức cũ, neo
+theo `window_end = datetime.now()`.
+
+**Diễn biến với công thức cũ, `brute_force_then_success` (window 1800s, poll 60s):**
 
 Giá trị `bucket` **không** đổi theo mỗi chu kỳ poll — nó đổi mỗi khi đồng hồ tường vượt một mốc
 bội số của 1800 giây. Trong cùng một khối 1800 giây đó, mọi lần poll (30 lần) sinh **cùng một
@@ -218,19 +236,16 @@ thời gian**, tức chống được 29/30 bản trùng. Nó **không** chống
 khối. Em không nói nó chống nhân bản tuyệt đối.
 
 **Nếu analyst thấy alert hiện 2 lần?** Hai document có `entity` và `correlation_rule` giống nhau,
-chỉ khác `@timestamp`/`window_end`. Trên dashboard gộp được bằng cách nhóm theo
-`correlation_rule` + `entity`. Cách sửa triệt để là đổi khoá băm từ mốc đồng hồ tường sang **mốc
-của bằng chứng**:
+chỉ khác `@timestamp`/`window_end`. Cách sửa đã áp dụng là đổi khoá băm từ mốc đồng hồ tường sang
+**mốc của bằng chứng** (`first_seen`), như công thức ở đầu câu.
 
-```python
-@property
-def doc_id(self) -> str:
-    # Neo theo su kien dau tien cua chuoi, khong theo dong ho tuong ->
-    # cung mot chuoi tan cong luon cho ra cung mot _id, du chay lai luc nao.
-    anchor = self.evidence.get("first_event_ts") or int(self.window_end.timestamp())
-    raw = f"{self.rule.id}|{self.key}|{anchor}"
-    return hashlib.sha1(raw.encode()).hexdigest()
-```
+**Trường hợp còn lại sau khi sửa** [Suy luận — chưa kiểm chứng]: một cuộc tấn công kéo dài hơn một
+cửa sổ. Khi sự kiện sớm nhất trượt ra khỏi cửa sổ, `first_seen` đổi sang sự kiện muộn hơn và có thể
+rơi vào ô khác, sinh `_id` mới. Có thể coi đây là báo lại theo từng đợt.
+
+**Lưu ý khi đọc alert:** `@timestamp` của alert tương quan là giờ của **lần quét gần nhất** và đổi
+mỗi lần ghi đè (19/12: từ 17:18:07 sang 17:19:07 UTC). Giờ tấn công thật nằm ở `first_seen`. Vì vậy
+MTTD trong báo cáo đo từ log của correlator chứ không từ `@timestamp`.
 
 ---
 
@@ -249,6 +264,10 @@ def doc_id(self) -> str:
 
 **MTTD tệ nhất cho alert tương quan ≈ 60s (poll) + ~2s (index) + tới 120s (rule tần suất) ≈ 3 phút.**
 [Suy luận]
+
+**Số đo thật:** kịch bản `full` ngày 20/11/2026, độ trễ khoảng 52–54 giây sau sự kiện cuối; lần
+chạy thử 19/12/2026 khoảng 47 giây. Mới đo một lần nên chưa đủ để nêu trung bình hay phân vị.
+[Đã kiểm chứng — báo cáo mục 4.3]
 
 **Có chấp nhận được với ransomware không? Không, và em không giả vờ là có.** Ransomware mã hoá
 xong một máy trạm trong vài phút. 3 phút phát hiện cộng thời gian con người phản ứng là quá muộn
@@ -299,10 +318,12 @@ không theo đồng hồ tường, và tự chạy lại vùng có log đến mu
 `engine.py` đều `range` trên `@timestamp`]
 
 Điểm quan trọng: trong Wazuh, `@timestamp` của alert là **thời điểm manager sinh ra alert**, không
-phải thời điểm ghi trong bản thân dòng log. [Chưa kiểm chứng bằng thực nghiệm — kiểm tra bằng:]
+phải thời điểm ghi trong bản thân dòng log. [Đã kiểm chứng 21/12/2026 — alert `erpapp` có dòng log
+ghi `16:01:46` giờ VN, còn `@timestamp` là `09:01:48.682Z`, tức manager xử lý sau khoảng 1–2 giây
+và `@timestamp` có độ chính xác mili-giây; giờ trong dòng log nằm ở `predecoder.timestamp`]
 
 ```bash
-curl -sk -u admin:SecretPassword "https://localhost:9200/wazuh-alerts-*/_search?size=1&sort=@timestamp:desc" | python -c "import sys,json; d=json.load(sys.stdin)['hits']['hits'][0]['_source']; print(d['@timestamp'],'|',d.get('full_log','')[:70])"
+curl -sk -u admin "https://127.0.0.1:9200/wazuh-alerts-*/_search?size=1&sort=@timestamp:desc" | python3 -c "import sys,json; d=json.load(sys.stdin)['hits']['hits'][0]['_source']; print(d['@timestamp'],'|',d.get('full_log','')[:70])"
 ```
 
 **Đây chính là điều khiến hệ thống miễn nhiễm phần lớn với lệch đồng hồ của endpoint.** Máy trạm
@@ -332,14 +353,16 @@ là mất.
 Đồng thời, như Câu 7, log gửi bù sau khi manager sống lại sẽ nằm ngoài cửa sổ trượt → correlator
 không thấy. Nghĩa là mất khả năng phát hiện chứ không chỉ mất log.
 
-Compose **có** đặt `restart: always` cho cả ba service Wazuh [Đã kiểm chứng — `docker-compose.yml`],
+Compose **có** đặt `restart: always` cho cả ba service Wazuh và `restart: unless-stopped` cho
+correlator [Đã kiểm chứng — `docker-compose.yml`],
 nên hỏng phần mềm thì tự lên lại. Hỏng phần cứng thì không.
 
 **b) Chi phí phần cứng cho SME 50 endpoint?**
 
-**Em không có số đo thực, nên không đưa ra con số bịa.** Cái em có là yêu cầu tối thiểu đã kiểm
-chứng để stack chạy: RAM ≥ 6 GB cấp cho Docker, ổ trống ≥ 20 GB, Indexer heap 1 GB
-(`-Xms1g -Xmx1g`). [Đã kiểm chứng — README mục 2 và `docker-compose.yml`]
+**Em chỉ có số đo ở quy mô 3 endpoint, không đưa ra con số bịa cho 50.** Số đo thật: VPS 4 vCPU,
+khoảng 8 GB RAM, Ubuntu 22.04, chạy liên tục từ 18/10/2026; dung lượng index trung bình
+398 KB/ngày cho 3 endpoint (30 ngày 18/10–17/11), ngày làm việc khoảng 506 KB, cuối tuần khoảng
+100 KB. Indexer heap 1 GB (`-Xms1g -Xmx1g`). [Đã kiểm chứng — báo cáo mục 4.6, `docker-compose.yml`]
 
 Con số cho 50 endpoint phải **đo mới có**, vì phụ thuộc hoàn toàn vào việc bật những module nào.
 Cấu hình hiện tại bật khá nhiều: FIM realtime trên `/etc`, `/usr/bin`, `/usr/sbin`, `/bin`,
@@ -348,7 +371,7 @@ Cấu hình hiện tại bật khá nhiều: FIM realtime trên `/etc`, `/usr/bi
 
 Em đã viết `scripts/measure_capacity.sh` để đo đúng ba con số cần thiết trên chính hệ thống đang
 chạy: EPS thực, dung lượng mỗi ngày, và từ đó suy ra ổ đĩa cần cho N ngày lưu trữ. Cách trả lời
-hội đồng là **đưa phương pháp đo và con số đo được trên môi trường lab**, kèm hệ số ngoại suy,
+hội đồng là **đưa phương pháp đo và con số đo được trên VPS ở trên**, kèm hệ số ngoại suy,
 chứ không trích một con số từ tài liệu nhà cung cấp.
 
 **c) SME không có SOC, ai đọc dashboard?**
@@ -380,8 +403,10 @@ thật ở SME thì việc bắt buộc phải làm là: bật email hoặc webh
   [Đã kiểm chứng — `docker-compose.yml`, `config.py`]
 - `INDEXER_VERIFY_CERTS: "false"` và `urllib3.disable_warnings(...)` — không xác thực chứng chỉ
   TLS. [Đã kiểm chứng — `indexer.py`]
-- Cổng 9200 và 443 bind ra host; cổng API manager map `55500:55000`.
-  [Đã kiểm chứng — `docker-compose.yml`]
+- Bản local (`docker-compose.yml`) bind 9200 và 443 ra host. Trên VPS, `docker-compose.vps.yml`
+  bind 9200, 443, API manager 55500 và syslog 514 vào `127.0.0.1`, phải vào qua SSH tunnel. Cổng
+  agent 1514 và đăng ký 1515 vẫn mở ra Internet; đăng ký agent trên VPS bắt buộc mật khẩu
+  (`ossec.vps.conf`, `authd.pass`). [Đã kiểm chứng 21/12/2026 — `ss -tlnup` trên VPS]
 
 **Correlator thực sự cần quyền gì?** Đọc code ra đúng bốn thao tác:
 
@@ -445,8 +470,9 @@ này trong phạm vi đồ án.
 
 `scripts/simulate_attack.py` do em viết sinh log theo đúng định dạng mà
 `custom/decoders/local_decoder.xml` do em viết bóc tách, để `custom/rules/local_rules.xml` do em
-viết bắt. Kết quả "9/9 kịch bản phát hiện thành công" chứng minh **chuỗi xử lý hoạt động thông
-suốt**, chứ không chứng minh **hệ thống phát hiện được tấn công thật**.
+viết bắt. Kết quả Recall 7/7 (lần đo 4, 22/11/2026, qua agent erp01) chứng minh **chuỗi xử lý
+hoạt động thông suốt**, chứ không chứng minh **hệ thống phát hiện được tấn công thật**. [Đã kiểm
+chứng — báo cáo mục 4.3 và 4.9]
 
 **Nhưng cần phân biệt ba mảng, vì mức độ vòng tròn không giống nhau:**
 
@@ -454,6 +480,7 @@ suốt**, chứ không chứng minh **hệ thống phát hiện được tấn c
 |---|---|---|
 | Log ứng dụng ERP (`erpapp`) | **Có, hoàn toàn** | Định dạng do em tự định nghĩa. Không có ứng dụng ERP thật. |
 | Log firewall (`portscan`, `scan-then-login`) | **Ít hơn** | Sinh log iptables đúng định dạng thật, **decoder là decoder `kernel` có sẵn của Wazuh**, không phải của em. [Đã kiểm chứng — `scripts/simulate_attack.py`, hàm `ev_fw_drop`] |
+| SSH thật từ container `attacker` | **Ít nhất** | `full-attack.sh` dò mật khẩu SSH thật rồi đăng nhập thật vào fs01; decoder và luật SSH là của Wazuh. Nhờ chạy thật mới thấy 5715 không phát mà 40112 phát. [Đã kiểm chứng — báo cáo mục 4.2, comment trong `smb_attack_chain.yml`] |
 | Rule tương quan | **Có** | Rule YAML lọc theo `rule.id` do em đặt. |
 
 Mảng thứ hai có giá trị cao hơn hẳn vì nó chứng minh engine tương quan **nối được hai nguồn log
@@ -466,21 +493,30 @@ công khai (CICIDS, UNSW-NB15 đều là lưu lượng mạng, không có log t�
 
 **Hướng làm cho kết quả có giá trị hơn, trong tầm tay:**
 
-1. Đo false positive trên lưu lượng lành tính — `scripts/benign_traffic.py`, làm được ngay và làm
-   thay đổi hẳn chất lượng chương đánh giá.
-2. Dùng `hydra`/`nmap` thật đánh vào một container SSH có agent, thay vì tự sinh log SSH — khi đó
-   decoder là của Wazuh, log là thật, chỉ rule tương quan là của em.
+1. ~~Đo false positive trên lưu lượng lành tính~~ — **đã làm**, xem Câu 13.
+2. ~~Tấn công SSH thật vào container có agent~~ — **đã làm** bằng container `attacker`, xem bảng trên.
 3. Nhờ một người khác viết kịch bản tấn công mà không cho xem rule, rồi đo xem bắt được bao nhiêu
    — kiểm thử mù, phá vòng tròn ở mắt xích quan trọng nhất.
 
-### Câu 13 — Không có false positive rate
+### Câu 13 — False positive rate
 
-**Thầy nói đúng hoàn toàn, và em đồng ý với cách gọi tên: cái em đang có là kiểm thử chức năng,
-không phải đánh giá hiệu quả phát hiện.**
+**Đã đo, nhưng phải nói rõ đo trên cái gì.** Lớp tương quan sinh **0 alert giả** trong ba cửa sổ:
+734,36 giờ (18/10–18/11/2026), 77 giờ (23–26/11, sau khi sửa log nền lệch giờ) và 101,5 giờ
+(26–30/11, có trọn hai ngày cuối tuần). [Đã kiểm chứng — báo cáo mục 4.5, 4.10]
 
-Chín kịch bản đều là true positive. Không có Precision, không có F1, vì thiếu vế FP.
+**Giới hạn em tự nêu trước:** log nền do `docker/agents/scripts/app-logger.py` sinh ra, và script
+này có khối "HÀNG RÀO" cố ý giữ hành vi bình thường dưới ngưỡng mọi luật (tối đa 9.500 dòng mỗi
+lần xuất, 2 lần sai mật khẩu mỗi giờ, 2 IP mỗi người, 2 lần xuất nhạy cảm mỗi 30 phút, không cấp
+quyền admin). Vì vậy FP = 0 **không phải tỉ lệ cảnh báo giả với người dùng thật**. Nó chứng minh
+trong khoảng một tháng chạy liên tục, decoder, luật và engine không có lỗi nào gây alert tương
+quan sai; đợt chạy cũng đã làm lộ hai lỗi thật ở lớp dưới (rootcheck báo nhầm 438 lần trên
+`/bin/diff`, log nền lệch giờ vì thiếu `tzdata`), cả hai đã sửa.
 
-**Chương "Kiểm thử và đánh giá" nên trình bày bằng các chỉ số sau:**
+**Không ghép thành Precision/F1:** FP và Recall đo ở hai thời điểm khác nhau trên dữ liệu tự sinh,
+ghép lại thành "Precision 100%" là con số không có ý nghĩa. Báo cáo trình bày riêng FP/ngày và
+Recall, kèm điều kiện của từng phép đo.
+
+**Bộ chỉ số dùng trong chương đánh giá:**
 
 | Chỉ số | Công thức | Cách lấy số |
 |---|---|---|
@@ -488,12 +524,12 @@ Chín kịch bản đều là true positive. Không có Precision, không có F1
 | **Precision (độ chính xác)** | TP / (TP + FP) | chạy `benign_traffic.py`, mọi alert sinh ra đều là FP |
 | F1 | 2·P·R / (P+R) | từ hai số trên |
 | **FP/ngày/endpoint** | số alert FP ÷ số ngày ÷ số endpoint | chỉ số SME quan tâm nhất |
-| MTTD | thời điểm alert − thời điểm sự kiện đầu | `window_start` so với `@timestamp` của alert |
+| MTTD | thời điểm correlator ghi finding − thời điểm sự kiện cuối | log của correlator; không dùng `@timestamp` vì trường này trôi theo lần quét (Câu 5) |
 
 Chỉ số thứ tư là chỉ số **quan trọng nhất với đề tài này**. Một SME 50 máy chịu được chừng vài
 alert mỗi ngày. Nếu hệ thống sinh 200 alert/ngày thì dù Recall 100% nó vẫn vô dụng, vì không ai đọc.
 
-Em đã viết `scripts/eval_detection.py` để đo đủ bộ chỉ số này.
+Em đã viết `scripts/eval_detection.py` để đo bộ chỉ số này; kết quả nằm trong `data/results/`.
 
 ### Câu 14 — Ngưỡng lấy từ đâu
 
@@ -575,34 +611,19 @@ mà 40112 phát, và 40112 có sẵn `data.srcip` để join. [Đã kiểm chứ
 `correlation/rules/smb_attack_chain.yml`] Đây là quan điểm thiết kế: engine **không thay thế**
 Wazuh, nó nhận đầu vào từ Wazuh và làm phần Wazuh không làm được.
 
-### Câu 16 — Hai bản engine Python và Node
+### Câu 16 — Engine viết bằng gì, có bản nào khác không
 
-**Bản chạy thật là bản Python.** `docker-compose.yml` đặt `build.context: ../../correlation`.
-[Đã kiểm chứng]
+**Chỉ có một engine, viết bằng Python**, trong `correlation/siem_correlator/` (7 file, 671 dòng).
+`docker-compose.yml` dựng nó từ `build.context: ../../correlation`. Repo không có bản cài đặt nào
+khác. [Đã kiểm chứng 21/12/2026]
 
-`correlation-node/` là **bản port 1:1 sang Node.js**, ghi rõ ngay dòng đầu
-`correlation-node/README.md`, kèm bảng ánh xạ từng file sang file Python tương ứng. Rule YAML
-**không nhân bản** — cả hai bản đều trỏ về `correlation/rules/`. [Đã kiểm chứng]
+**Vì sao Python:** thư viện HTTP (`requests`) và YAML (`PyYAML`) đơn giản; mỗi vòng quét chỉ gửi
+12 truy vấn agg, đo thực tế 0,1 giây trung vị, nên tốc độ ngôn ngữ không phải nút thắt.
 
-**Bảo đảm hai bản cùng hành vi bằng cách nào?** Có cơ chế cụ thể, không phải nói suông: test của
-bản Node kiểm chứng `_id` của alert bằng **giá trị lấy từ bản Python**. Vì `_id` là SHA-1 của
-`rule.id|key|bucket`, hai bản trùng `_id` nghĩa là trùng cả cách phân giải rule, cách xác định
-khoá, và cách tính khối thời gian. Hệ quả thực tế: hai bản chạy song song **không sinh alert trùng
-của nhau**, vì cùng `_id` thì ghi đè. [Đã kiểm chứng — `correlation-node/README.md`, mục "Khác
-biệt so với bản Python", điểm 2]
-
-**Khác biệt đã biết, README tự khai báo:**
-
-1. `ManagerSink` bản Node phải gọi `socat` vì Node không hỗ trợ unix datagram socket (`net` chỉ
-   `SOCK_STREAM`, `dgram` chỉ UDP). README **tự đánh dấu `[Chưa kiểm chứng]`** cho đường này và
-   khuyến nghị dùng bản Python nếu bật `MANAGER_SOCKET`.
-2. Định dạng timestamp khác nhau về hình thức (`+00:00` với `.000Z`), cả hai đều hợp
-   `strict_date_optional_time`.
-
-**Cái nào là sản phẩm của đồ án:** bản Python là sản phẩm chính, được compose dựng và được dùng
-cho toàn bộ kết quả kiểm thử trong báo cáo. Bản Node là phần chứng minh kiến trúc không phụ thuộc
-ngôn ngữ — rule YAML là hợp đồng, engine là chi tiết cài đặt. Trong báo cáo em nêu đúng vai trò
-đó chứ không tính nó thành hai sản phẩm.
+**Rule YAML là hợp đồng, engine là chi tiết cài đặt:** định dạng luật trong
+`correlation/rules/smb_attack_chain.yml` không phụ thuộc Python, nên viết lại engine bằng ngôn ngữ
+khác vẫn dùng lại được bộ luật. Cách kiểm chứng hai bản cùng hành vi khi đó là so `_id` của alert,
+vì `_id` là SHA-1 của `rule.id|key|bucket`. [Suy luận — chưa có bản thứ hai để kiểm chứng]
 
 ### Câu 17 — Phủ MITRE ATT&CK
 
@@ -674,6 +695,9 @@ hợp, không trên sự kiện thô** — chính là lớp chống bão alert t
 Thứ thật sự gây phiền là **400 alert Wazuh thô** trên Threat Hunting — nhiễu nền, không phải bão
 alert tương quan.
 
+**Đã chạy thật ngày 20/11/2026:** 400 alert (200 × 100111, 200 × 100110), 0 alert mức ≥ 10,
+0 alert tương quan. [Đã kiểm chứng — báo cáo Bảng 4.6, `data/results/phanbien-2026-11-20.log`]
+
 **Cơ chế chống bão alert nằm ở đâu trong code?** Ba lớp có sẵn, một lớp còn thiếu:
 
 1. **Xây rule trên alert đã tổng hợp** — lớp mạnh nhất.
@@ -684,19 +708,26 @@ alert tương quan.
 
 ### Tình huống B — Kẻ tấn công biết ngưỡng  (script: `scripts/evade_thresholds.py`)
 
-Chiến thuật: 5 lần sai/130 giây, đổi IP mỗi 2 lần thử, xuất dữ liệu 4 lần/30 phút.
+Chiến thuật (`--mode evade`): 5 lần sai mật khẩu `ketoan1` trong 104 giây, đổi IP sau mỗi 2 lần,
+đăng nhập, rồi xuất 4 lần mỗi lần 9.999 dòng. Đã chạy thật ngày 20/11/2026. [Đã kiểm chứng — báo
+cáo Bảng 4.6]
 
-| Rule | Ngưỡng | Kết quả |
+| Rule | Ngưỡng | Kết quả đo |
 |---|---|---|
 | 100120 brute force | 6 lần/120s, **cùng IP cùng user** | **né được** — đổi IP mỗi 2 lần |
 | 100121 spraying | 8 user khác nhau/300s, **cùng IP** | **né được** — chỉ nhắm 1 user |
+| 100131 xuất hàng loạt | rows ≥ 10000 | **né được** — mỗi lần 9.999 dòng |
 | `mass_data_export_by_user` | 5 lần/1800s | **né được** — chỉ 4 lần |
 | `brute_force_then_success` | cần 100120 hoặc 100121 ở stage 1 | **né được** — hai rule trên không nổ thì stage 1 rỗng |
-| 100111 (thất bại lẻ) | không có ngưỡng | **vẫn nổ** — nhưng chỉ level 5, chìm trong nhiễu |
-| 100131 xuất hàng loạt | rows ≥ 10000, **không có ngưỡng tần suất** | **vẫn nổ**, level 10 — nếu xuất > 10000 dòng |
+| `account_takeover_to_exfil` | ≥ 3 lần 100111 **cùng tài khoản**/3600s → đăng nhập → xuất | **vẫn bắt được**, critical, 24 giây sau lần xuất đầu |
 
-**Kết luận trung thực: kẻ tấn công biết ngưỡng thì né được gần hết lớp tương quan.** Chỉ còn 100131
-bắt được, và chỉ khi hắn xuất nhiều dòng — chia nhỏ dưới 10000 là né nốt.
+**Kết luận:** kẻ tấn công biết ngưỡng né được toàn bộ luật Wazuh và hai luật tương quan dựa trên
+ngưỡng, nhưng **không né được `account_takeover_to_exfil`**. Luật này ghép theo **tài khoản** chứ
+không theo IP, nên đổi IP không giúp gì; và nó chỉ cần 3 lần sai trong một giờ. Muốn né luật này,
+kẻ tấn công phải giãn các bước ra quá một giờ. [Suy luận — từ cửa sổ 3600 giây, chưa thử]
+
+Ở chế độ `--mode loud` (cùng hành vi nhưng dồn dập, 15 sự kiện trong 15 giây), cả hai lớp đều sinh
+cảnh báo: 100120, 100131 × 6, `brute_force_then_success`, `mass_data_export_by_user`.
 
 **Phản biện về tính bền vững của phát hiện dựa-trên-ngưỡng:**
 
@@ -741,8 +772,11 @@ ngoài tầm nhìn của mọi rule, về mặt **kiến trúc** chứ không ph
 4. **Ngữ cảnh nhân sự.** Ghép với ngày nộp đơn nghỉ việc từ hệ thống HR — tín hiệu mạnh nhất, nhưng
    đòi hỏi tích hợp ngoài phạm vi SIEM.
 
-Trong bốn hướng, **hướng 3 là hướng em làm được ngay** với kiến trúc hiện tại, và em nêu nó trong
-chương hướng phát triển.
+**Đã thử hướng 3 bằng `slow_insider.py --analyze` (20/11/2026)** và thấy nó **không đủ**: trên cùng
+bộ dữ liệu giả lập 60 ngày, `ketoantruong` (44 lần xuất) chỉ đứng thứ tư, sau `ketoan1` (155),
+`ttmai` (57) và `lvminh` (56) — những người xuất nhiều vì công việc. Ngưỡng tuyệt đối sẽ cảnh báo
+họ trước người nội gián. [Đã kiểm chứng — báo cáo mục 4.8] Vì vậy hướng phát triển trong báo cáo là
+**hướng 1 (baseline theo người dùng)**, không chỉ là ngưỡng đếm tích luỹ.
 
 ### Tình huống D — Dashboard tương quan trống lúc demo  (script: `scripts/troubleshoot_demo.sh`)
 
@@ -769,7 +803,7 @@ Thấy `Cho Wazuh Indexer... (n/30)` lặp lại nghĩa là `ping()` đang thấ
 hoặc Indexer chưa init security. Kiểm tra trực tiếp:
 
 ```bash
-curl -sk -u admin:SecretPassword https://localhost:9200/ | head -5
+curl -sk -u admin https://127.0.0.1:9200/ | head -5
 ```
 
 Trả `OpenSearch Security not initialized` thì chạy `securityadmin.sh` như README mục 3.
@@ -790,7 +824,7 @@ Phải thấy `Nap 7 rule tuong quan`. Ít hơn 7 hoặc thấy `Bo qua ...` ngh
 
 ```bash
 docker compose -f docker/single-node/docker-compose.yml logs correlator | grep -i "Ghi alert that bai\|Tao index template"
-curl -sk -u admin:SecretPassword "https://localhost:9200/siem-correlated-*/_count"
+curl -sk -u admin "https://127.0.0.1:9200/siem-correlated-*/_count"
 ```
 
 `_count` > 0 mà dashboard trống thì **không phải lỗi correlator** — mà là index pattern chưa tạo
@@ -891,6 +925,10 @@ truy vấn** tăng theo lượng document phải quét. Đến một mức, mộ
 CPU và cạnh tranh với chính Indexer trên cùng máy. Triệu chứng nhận biết: dòng log
 `Vong quet xong: N alert tuong quan, X.Xs` với `X.X` tiến gần 60.
 
+**Số đo hiện tại (3 endpoint):** 1.437 vòng quét trong 24 giờ đến 21/12/2026, trung vị 0,1 giây,
+tối đa 0,6 giây; correlator chạy từ 17/12 với 0 lần khởi động lại. [Đã kiểm chứng — log correlator,
+`docker inspect`]
+
 **Nút 3 — `MAX_BUCKETS = 500`.**
 
 Với 400 endpoint thì group theo `agent.name` vẫn an toàn (400 < 500). Nhưng nếu có > 500 tài khoản
@@ -918,10 +956,10 @@ chuyển index cũ sang cold rồi xoá.
 
 ### Câu 18 — Nếu làm lại thì đổi gì
 
-**1. Đo false positive ngay từ tuần đầu, không để tới cuối.** Đây là thứ làm thay đổi bản chất
-chương đánh giá, và nó **rẻ** — chỉ cần một script sinh lưu lượng lành tính chạy nền. Em để tới
-cuối nên giờ chương đánh giá chỉ có kiểm thử chức năng. Nếu làm lại, `benign_traffic.py` sẽ là thứ
-viết **trước** `simulate_attack.py`.
+**1. Đo false positive trên người dùng thật, không chỉ trên log tự sinh.** Đồ án đã đo FP trong
+khoảng một tháng, nhưng trên log nền do chính mình sinh và giới hạn dưới ngưỡng (Câu 13). Nếu làm
+lại, em sẽ tìm một nguồn log ứng dụng thật, chạy ở chế độ chỉ ghi nhận vài tuần trước khi chốt
+ngưỡng.
 
 **2. Xác minh thứ tự bằng sự kiện thật ngay từ đầu, không dựa vào min/max.** Tối ưu bằng agg là
 đúng cho tầng lọc thô, nhưng em đã dừng ở đó và coi nó là kết quả cuối. Thiết kế hai tầng (Câu 2)
@@ -941,11 +979,12 @@ vì trên log thô. Đó là thứ giữ cho hệ thống không vỡ trong Tìn
 | Wazuh 4.x (manager, indexer, dashboard) | **Sản phẩm có sẵn**, cấu hình lại | ~3000 rule gốc |
 | `docker/single-node/` | **Cấu hình**, dựa trên compose mẫu của Wazuh, sửa đáng kể | `ossec.conf` chỉnh nhiều mục |
 | `custom/decoders/local_decoder.xml` | **Tự viết** | 1 decoder cha + 4 decoder con |
-| `custom/rules/local_rules.xml` | **Tự viết** | 17 rule (100100–100903) |
-| `correlation/siem_correlator/` | **Tự viết** | 645 dòng Python, 7 file |
-| `correlation/rules/*.yml` | **Tự viết** | 7 rule tương quan |
-| `correlation-node/` | **Tự viết** (port của bản trên) | 7 file JS |
-| `scripts/simulate_attack.py` | **Tự viết** | 9 kịch bản |
+| `custom/rules/local_rules.xml` | **Tự viết** | 25 rule (100100–100903) |
+| `correlation/siem_correlator/` | **Tự viết** | 671 dòng Python, 7 file, 9 unit test |
+| `correlation/rules/*.yml` | **Tự viết** | 7 rule tương quan (threshold, distinct, sequence) |
+| `docker/agents/scripts/app-logger.py` | **Tự viết** | sinh log nền ERP có "hàng rào" dưới ngưỡng |
+| `scripts/simulate_attack.py` | **Tự viết** | 9 kịch bản + `all` |
+| `scripts/eval_detection.py`, `negative_rule_test.sh`, các script phản biện | **Tự viết** | đo Recall/FP, 18 ca kiểm thử âm tính |
 | `dashboards/build_dashboard.py` | **Tự viết** | sinh saved object NDJSON |
 
 **Định lượng trung thực:** phần tự viết là **decoder, ruleset ứng dụng, engine tương quan, rule
@@ -960,33 +999,36 @@ khai, dù không đếm được bằng dòng code.
 
 ### Câu 20 — Đã chạy ở đâu ngoài máy em chưa
 
-**Chưa.** Hệ thống chạy trên Docker Desktop / Windows với WSL2, chưa triển khai ở doanh nghiệp thật
-nào.
+**Đã chạy trên VPS, chưa ở doanh nghiệp thật.** Hệ thống chạy liên tục trên một VPS Ubuntu 22.04
+(4 vCPU, khoảng 8 GB RAM) từ 18/10/2026, bằng `vps-deploy.sh` và `docker-compose.vps.yml`; bản
+local chạy được trên Docker Desktop. Ba endpoint là container, log ứng dụng ERP là mô phỏng.
+[Đã kiểm chứng — báo cáo mục 4.1, `data/results/deploy-log.md`]
 
 **Còn thiếu gì để đưa vào một doanh nghiệp thật ngày mai:**
 
 *Bắt buộc, không có thì không được triển khai:*
 
-1. Đổi toàn bộ mật khẩu mặc định (`SecretPassword` trong `.env`, hash bcrypt trong
-   `internal_users.yml`).
-2. Sinh lại chứng chỉ, bật `INDEXER_VERIFY_CERTS: "true"`.
-3. Tạo vai trò đặc quyền tối thiểu cho correlator (Câu 10), bỏ `admin`.
-4. Chỉ bind 9200 và cổng API vào `127.0.0.1`.
-5. Thu hẹp `<allowed-ips>` từ ba dải riêng (`10/8`, `172.16/12`, `192.168/16`) xuống đúng LAN thật
+1. Đổi toàn bộ mật khẩu mặc định — **trên VPS đã đổi** cho `admin`, `kibanaserver`, `wazuh-wui`.
+2. Sinh lại chứng chỉ, bật `INDEXER_VERIFY_CERTS: "true"` — **chưa làm**, correlator vẫn `false`.
+3. Tạo vai trò đặc quyền tối thiểu cho correlator (Câu 10), bỏ `admin` — **chưa làm**.
+4. Chỉ bind 9200, 443 và cổng API vào `127.0.0.1` — **trên VPS đã làm** (Câu 10).
+5. Khoá SSH của máy chủ: tắt đăng nhập root bằng mật khẩu, dùng khoá; chỉ mở 1514/1515 cho IP của
+   agent thật — **chưa làm**.
+6. Thu hẹp `<allowed-ips>` từ ba dải riêng (`10/8`, `172.16/12`, `192.168/16`) xuống đúng LAN thật
    — hiện đang mở rất rộng. [Đã kiểm chứng — `ossec.conf`]
 
 *Cần, không có thì hệ thống chỉ ghi log chứ không bảo vệ:*
 
-6. Bật email hoặc webhook cho alert `critical`; đặt `MANAGER_SOCKET` để `ManagerSink` hoạt động.
-7. Chạy 2 tuần ở chế độ quan sát, hiệu chỉnh ngưỡng và lập allowlist cho các job tự động (Câu 14).
-8. Đặt chính sách lưu trữ (ISM policy) — hiện chưa có, index sẽ tăng vô hạn tới khi đầy đĩa.
-9. Sao lưu định kỳ, và một quy trình khôi phục đã diễn tập.
+7. Bật email hoặc webhook cho alert `critical`; đặt `MANAGER_SOCKET` để `ManagerSink` hoạt động.
+8. Chạy 2 tuần ở chế độ quan sát, hiệu chỉnh ngưỡng và lập allowlist cho các job tự động (Câu 14).
+9. Đặt chính sách lưu trữ (ISM policy) — hiện chưa có, index sẽ tăng vô hạn tới khi đầy đĩa.
+10. Sao lưu định kỳ, và một quy trình khôi phục đã diễn tập.
 
 *Nên có:*
 
-10. Xác minh thứ tự bằng sự kiện thật (Câu 2).
-11. Loại rule `baseline` cho kịch bản nội gián chậm (Tình huống C).
-12. Bật `logall_json` và đẩy bản sao sang kho chỉ-ghi-thêm nếu cần dùng làm bằng chứng (Câu 11).
+11. Xác minh thứ tự bằng sự kiện thật (Câu 2).
+12. Loại rule `baseline` cho kịch bản nội gián chậm (Tình huống C).
+13. Bật `logall_json` và đẩy bản sao sang kho chỉ-ghi-thêm nếu cần dùng làm bằng chứng (Câu 11).
 
 Nói ngắn: **hệ thống đã chứng minh được nguyên lý, chưa chứng minh được độ bền vận hành.** Đó là
 ranh giới đúng của một đồ án tốt nghiệp, và em không muốn tuyên bố quá lên.
